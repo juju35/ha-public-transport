@@ -206,7 +206,7 @@ Through GTFS-RT: Toulouse (Tisséo), Montpellier (TaM), Bordeaux (TBM), Nantes (
 | Lamballe Terre et Mer | [Réseau urbain Distribus](https://transport.data.gouv.fr/datasets/reseau-urbain-distribus) | — |
 | Lannion-Trégor Communauté | [Réseau urbain Tilt](https://transport.data.gouv.fr/datasets/tilt-lannion-tregor-communaute) | — |
 | Lavaur | [Réseau urbain LISATIS](https://transport.data.gouv.fr/datasets/reseau-de-transport-urbain-lisatis) | Yes |
-| Le Gesnois Bilurien, Maine Coeur de Sarthe, Orée de Bercé - Belinois, Champagne Conlinoise et du Pays de Sillé (+2) | [Réseau urbain Illygo](https://transport.data.gouv.fr/datasets/reseau-urbain-illygo) | Yes |
+| Le Gesnois Bilurien, Maine Coeur de Sarthe, Orée de Bercé - Belinois, Champagne Conlinoise et du Pays de Sillé (+2) | [Réseau urbain Illygo](https://transport.data.gouv.fr/datasets/reseau-urbain-illygo) | — |
 | Le Grand Narbonne | [Réseau urbain Citibus](https://transport.data.gouv.fr/datasets/offre-de-transport-communaute-dagglomeration-le-grand-narbonne) | Yes |
 | Le Havre Seine Métropole | [Réseau urbain LiA](https://transport.data.gouv.fr/datasets/reseau-de-transport-en-commun-lia-gtfs-siri) | Yes |
 | Le Mans Métropole | [Réseau urbain SETRAM](https://transport.data.gouv.fr/datasets/gtfs-du-reseau-des-transports-bus-et-tramway-setram-circulant-sur-le-territoire-le-mans-metropole) | — |
