@@ -54,7 +54,7 @@ export default {
   mob_ok: 'Διαθέσιμο',
   mob_low: 'Σχεδόν άδειοι: {n}',
   mob_out: 'Άδειοι ή γεμάτοι: {n}',
-  mob_docks: 'Θέσεις: {n}',
+  mob_docks: 'Ελεύθερες θέσεις: {n}',
   mob_full: 'Γεμάτο',
   mob_no_entity: 'Δεν βρέθηκε σταθμός. Παρακολουθήστε σταθμούς ποδηλάτων ή χώρους P+R στην ενσωμάτωση Public Transport ή ορίστε «entities».',
   editor: {

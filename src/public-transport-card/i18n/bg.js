@@ -54,7 +54,7 @@ export default {
   mob_ok: 'Свободно',
   mob_low: 'Почти празни: {n}',
   mob_out: 'Празни или пълни: {n}',
-  mob_docks: 'Докове: {n}',
+  mob_docks: 'Свободни докове: {n}',
   mob_full: 'Пълен',
   mob_no_entity: 'Няма намерена станция. Следете станции за велосипеди или паркинги P+R в интеграцията Public Transport или задайте „entities“.',
   editor: {

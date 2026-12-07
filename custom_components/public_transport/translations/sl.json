@@ -105,10 +105,12 @@
         "title": "Postaje koles in P+R",
         "data": {
           "mobility": "Postaje",
-          "scan_interval": "Interval posodabljanja"
+          "scan_interval": "Interval posodabljanja",
+          "api_key": "API ključ (neobvezno)"
         },
         "data_description": {
-          "mobility": "Vsaka spremljana postaja dobi senzor: kolesa in prosta stojala ali prosta mesta."
+          "mobility": "Vsaka spremljana postaja dobi senzor: kolesa in prosta stojala ali prosta mesta.",
+          "api_key": "Pustite prazno za uporabo API-ja odprtih podatkov brez ključa (izpraznjeno polje odstrani ključ)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Odhodov ni bilo mogoče posodobiti: {error}"
+      "message": "Podatkov ni bilo mogoče posodobiti: {error}"
     },
     "no_stop": {
-      "message": "Nobeno postajališče Public Transport ni naloženo."
+      "message": "Noben vnos Public Transport ni naložen."
     }
   },
   "services": {

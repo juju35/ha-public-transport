@@ -66,6 +66,12 @@ from .providers import (
 
 CONF_LINE_NAMES = "line_names"
 PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+# The update interval of an entry (a stop, or stations alone).
+_INTERVAL = NumberSelector(
+    NumberSelectorConfig(
+        min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL, step=10, unit_of_measurement="s", mode=NumberSelectorMode.BOX
+    )
+)
 
 
 def _line_label(line: Line) -> str:
@@ -296,7 +302,7 @@ class PublicTransportConfigFlow(ConfigFlow, domain=DOMAIN):
                 if self._api_key:
                     data[CONF_API_KEY] = self._api_key
                 return self.async_create_entry(
-                    title=f"{provider.network_name} P+R",
+                    title=f"{provider.network_name} bikes & P+R",
                     data=data,
                     options={
                         CONF_MOBILITY: picked,
@@ -427,15 +433,7 @@ class PublicTransportOptionsFlow(OptionsFlow):
                 vol.Required(CONF_LINES, default=list(current.get(CONF_LINES, []))): _lines_selector(lines),
                 vol.Required(
                     CONF_SCAN_INTERVAL, default=current.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-                ): NumberSelector(
-                    NumberSelectorConfig(
-                        min=MIN_SCAN_INTERVAL,
-                        max=MAX_SCAN_INTERVAL,
-                        step=10,
-                        unit_of_measurement="s",
-                        mode=NumberSelectorMode.BOX,
-                    )
-                ),
+                ): _INTERVAL,
                 vol.Required(
                     CONF_MAX_DEPARTURES, default=current.get(CONF_MAX_DEPARTURES, DEFAULT_MAX_DEPARTURES)
                 ): NumberSelector(NumberSelectorConfig(min=1, max=20, step=1, mode=NumberSelectorMode.BOX)),
@@ -470,6 +468,8 @@ class PublicTransportOptionsFlow(OptionsFlow):
                         CONF_MOBILITY: picked,
                         CONF_MOBILITY_NAMES: {key: stations[key][0] for key in picked},
                         CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
+                        # An emptied field removes the key, as for a stop.
+                        CONF_API_KEY: (user_input.get(CONF_API_KEY) or "").strip(),
                     }
                 )
         schema = vol.Schema(
@@ -477,15 +477,11 @@ class PublicTransportOptionsFlow(OptionsFlow):
                 vol.Required(CONF_MOBILITY, default=followed): _stations_selector(stations),
                 vol.Required(
                     CONF_SCAN_INTERVAL, default=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-                ): NumberSelector(
-                    NumberSelectorConfig(
-                        min=MIN_SCAN_INTERVAL,
-                        max=MAX_SCAN_INTERVAL,
-                        step=10,
-                        unit_of_measurement="s",
-                        mode=NumberSelectorMode.BOX,
-                    )
-                ),
+                ): _INTERVAL,
+                vol.Optional(
+                    CONF_API_KEY,
+                    description={"suggested_value": entry.options.get(CONF_API_KEY, entry.data.get(CONF_API_KEY))},
+                ): PASSWORD,
             }
         )
         return self.async_show_form(step_id="stations", data_schema=schema, errors=errors)

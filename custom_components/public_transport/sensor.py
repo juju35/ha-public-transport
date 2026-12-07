@@ -148,6 +148,8 @@ class MobilitySensor(PublicTransportEntity, SensorEntity):
         data.pop("available", None)
         # The card's header (the network and its logo) and its refresh button (the entry).
         data["config_entry_id"] = self.entry.entry_id
+        # True while the last fetch of the stations failed: the figures are those of the fetch before.
+        data["stale"] = self.coordinator.mobility_error is not None
         data["network"] = self.coordinator.provider.network_name
         data["logo"] = self.coordinator.logo
         return data

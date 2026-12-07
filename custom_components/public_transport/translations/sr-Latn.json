@@ -105,10 +105,12 @@
         "title": "Stanice bicikala i P+R",
         "data": {
           "mobility": "Stanice",
-          "scan_interval": "Interval ažuriranja"
+          "scan_interval": "Interval ažuriranja",
+          "api_key": "API ključ (opciono)"
         },
         "data_description": {
-          "mobility": "Svaka praćena stanica ima senzor: bicikli i slobodna mesta za bicikle, ili slobodna parking mesta."
+          "mobility": "Svaka praćena stanica ima senzor: bicikli i slobodna mesta za bicikle, ili slobodna parking mesta.",
+          "api_key": "Ostavite prazno da biste koristili API otvorenih podataka bez ključa (ispražnjeno polje uklanja ključ)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Polasci nisu mogli da se ažuriraju: {error}"
+      "message": "Podaci nisu mogli da se ažuriraju: {error}"
     },
     "no_stop": {
-      "message": "Nijedna stanica Public Transport nije učitana."
+      "message": "Nijedan unos Public Transport nije učitan."
     }
   },
   "services": {

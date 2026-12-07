@@ -54,7 +54,7 @@ export default {
   mob_ok: 'Dostupno',
   mob_low: 'Skoro prazno: {n}',
   mob_out: 'Prazno ili puno: {n}',
-  mob_docks: 'Mesta: {n}',
+  mob_docks: 'Slobodna mesta: {n}',
   mob_full: 'Puno',
   mob_no_entity: 'Nije pronađena nijedna stanica. Pratite stanice bicikala ili parkinge P+R u integraciji Public Transport, ili podesite „entities“.',
   editor: {

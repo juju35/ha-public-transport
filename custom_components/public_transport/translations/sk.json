@@ -105,10 +105,12 @@
         "title": "Stanice bicyklov a P+R",
         "data": {
           "mobility": "Stanice",
-          "scan_interval": "Interval aktualizácie"
+          "scan_interval": "Interval aktualizácie",
+          "api_key": "API kľúč (voliteľný)"
         },
         "data_description": {
-          "mobility": "Každá sledovaná stanica má senzor: bicykle a voľné stojany, alebo voľné miesta."
+          "mobility": "Každá sledovaná stanica má senzor: bicykle a voľné stojany, alebo voľné miesta.",
+          "api_key": "Nechajte prázdne na použitie API otvorených dát bez kľúča (vyprázdnené pole kľúč odstráni)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Odchody sa nepodarilo aktualizovať: {error}"
+      "message": "Údaje sa nepodarilo aktualizovať: {error}"
     },
     "no_stop": {
-      "message": "Nie je načítaná žiadna zastávka Public Transport."
+      "message": "Nie je načítaná žiadna položka Public Transport."
     }
   },
   "services": {

@@ -105,10 +105,12 @@
         "title": "Stații de biciclete și P+R",
         "data": {
           "mobility": "Stații",
-          "scan_interval": "Interval de actualizare"
+          "scan_interval": "Interval de actualizare",
+          "api_key": "Cheie API (opțională)"
         },
         "data_description": {
-          "mobility": "Fiecare stație urmărită are un senzor: biciclete și docuri libere, sau locuri libere."
+          "mobility": "Fiecare stație urmărită are un senzor: biciclete și docuri libere, sau locuri libere.",
+          "api_key": "Lăsați gol pentru a folosi API-ul de date deschise fără cheie (golirea câmpului elimină cheia)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Plecările nu au putut fi actualizate: {error}"
+      "message": "Datele nu au putut fi actualizate: {error}"
     },
     "no_stop": {
-      "message": "Nicio stație Public Transport nu este încărcată."
+      "message": "Nicio intrare Public Transport nu este încărcată."
     }
   },
   "services": {

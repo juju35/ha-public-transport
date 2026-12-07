@@ -105,10 +105,12 @@
         "title": "Velostacijas un P+R",
         "data": {
           "mobility": "Stacijas",
-          "scan_interval": "Atjaunināšanas intervāls"
+          "scan_interval": "Atjaunināšanas intervāls",
+          "api_key": "API atslēga (neobligāta)"
         },
         "data_description": {
-          "mobility": "Katrai sekotajai stacijai ir sensors: velosipēdi un brīvās vietas novietnē vai brīvās stāvvietas."
+          "mobility": "Katrai sekotajai stacijai ir sensors: velosipēdi un brīvās vietas novietnē vai brīvās stāvvietas.",
+          "api_key": "Atstājiet tukšu, lai izmantotu atvērto datu API bez atslēgas (iztukšots lauks noņem atslēgu)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Atiešanas laikus neizdevās atjaunināt: {error}"
+      "message": "Datus neizdevās atjaunināt: {error}"
     },
     "no_stop": {
-      "message": "Nav ielādēta neviena Public Transport pietura."
+      "message": "Nav ielādēts neviens Public Transport ieraksts."
     }
   },
   "services": {

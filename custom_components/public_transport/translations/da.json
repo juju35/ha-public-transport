@@ -105,10 +105,12 @@
         "title": "Cykelstationer og P+R",
         "data": {
           "mobility": "Stationer",
-          "scan_interval": "Opdateringsinterval"
+          "scan_interval": "Opdateringsinterval",
+          "api_key": "API-nøgle (valgfri)"
         },
         "data_description": {
-          "mobility": "Hver fulgt station får en sensor: cykler og ledige stativer, eller ledige pladser."
+          "mobility": "Hver fulgt station får en sensor: cykler og ledige stativer, eller ledige pladser.",
+          "api_key": "Lad stå tom for at bruge open data-API'et uden nøgle (et tømt felt fjerner nøglen)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Afgangene kunne ikke opdateres: {error}"
+      "message": "Dataene kunne ikke opdateres: {error}"
     },
     "no_stop": {
-      "message": "Intet stoppested fra Public Transport er indlæst."
+      "message": "Ingen post fra Public Transport er indlæst."
     }
   },
   "services": {

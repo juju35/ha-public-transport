@@ -105,10 +105,12 @@
         "title": "Cykelstationer och P+R",
         "data": {
           "mobility": "Stationer",
-          "scan_interval": "Uppdateringsintervall"
+          "scan_interval": "Uppdateringsintervall",
+          "api_key": "API-nyckel (valfri)"
         },
         "data_description": {
-          "mobility": "Varje följd station får en sensor: cyklar och lediga ställ, eller lediga platser."
+          "mobility": "Varje följd station får en sensor: cyklar och lediga ställ, eller lediga platser.",
+          "api_key": "Lämna tomt för att använda API:et för öppna data utan nyckel (ett tömt fält tar bort nyckeln)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Avgångarna kunde inte uppdateras: {error}"
+      "message": "Data kunde inte uppdateras: {error}"
     },
     "no_stop": {
-      "message": "Ingen hållplats i Public Transport är inläst."
+      "message": "Ingen post från Public Transport är inläst."
     }
   },
   "services": {

@@ -54,7 +54,7 @@ export default {
   mob_ok: 'Brīvs',
   mob_low: 'Gandrīz tukšas: {n}',
   mob_out: 'Tukšas vai pilnas: {n}',
-  mob_docks: 'Vietas: {n}',
+  mob_docks: 'Brīvās vietas: {n}',
   mob_full: 'Pilns',
   mob_no_entity: 'Nav atrasta neviena stacija. Sekojiet velostacijām vai P+R stāvvietām integrācijā Public Transport vai iestatiet “entities”.',
   editor: {

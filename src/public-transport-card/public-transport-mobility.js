@@ -70,6 +70,7 @@ export function transportStation(id, st, hass) {
     capacity: transportNum(a.capacity),
     docks: transportNum(a.docks),
     open: a.open !== false,
+    stale: a.stale === true,
     spaces: a.spaces || {},
     st: st,
     logo: a.logo || '',
@@ -136,11 +137,15 @@ export class TransportMobilityCard extends TransportCard {
     return found.length ? { entities: found } : {};
   }
 
-  // The integration's station sensors, from the entity registry (an unavailable one keeps its translation key).
+  // The integration's station sensors, from the entity registry (an unavailable one keeps its translation key); the
+  // hidden ones are left out.
   static _findEntities(hass) {
     var entities = hass?.entities || {};
     return Object.keys(entities)
-      .filter((id) => entities[id].platform === 'public_transport' && TRANSPORT_MOBILITY_KEYS[entities[id].translation_key] && hass.states?.[id])
+      .filter((id) => {
+        var e = entities[id];
+        return e.platform === 'public_transport' && TRANSPORT_MOBILITY_KEYS[e.translation_key] && !e.hidden && hass.states?.[id];
+      })
       .sort();
   }
 
@@ -154,6 +159,11 @@ export class TransportMobilityCard extends TransportCard {
 
   getCardSize() {
     return 2 + this._entityIds().length;
+  }
+
+  // No countdown here: redrawn on the sensors' updates only.
+  _ticks() {
+    return false;
   }
 
   _emptyText(t) {
@@ -178,6 +188,8 @@ export class TransportMobilityCard extends TransportCard {
     var crit = levels.filter((l) => l === 'crit').length;
     var warn = levels.filter((l) => l === 'warn').length;
     if (!stations.some((m) => m.usable)) return { st: 'none', text: t.offline };
+    // The network unreachable at the last update: the figures shown are those of the update before.
+    if (stations.some((m) => m.stale)) return { st: 'disrupted', text: t.offline };
     if (crit) return { st: 'disrupted', text: transportFill(t.mob_out, { n: crit }) };
     if (warn) return { st: 'late', text: transportFill(t.mob_low, { n: warn }) };
     if (!levels.includes('ok')) return { st: 'none', text: t.nearby_closed };

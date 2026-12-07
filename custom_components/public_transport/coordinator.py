@@ -50,6 +50,9 @@ class NetworkCoordinator(DataUpdateCoordinator[dict[str, list[Departure]]]):
         self.alerts: list[Alert] = []
         # Bike-share stations and park-and-rides by key, fetched with the departures while an entry follows one.
         self.mobility: dict[str, Mobility] = {}
+        # Whether the stations were fetched once (even none), and the error of their last fetch (sensors' `stale`).
+        self.mobility_fetched = False
+        self.mobility_error: ProviderError | None = None
         self._mobility_wanted: dict[str, list[str]] = {}
         self._lines_updated: datetime | None = None
         self._alerts_updated: datetime | None = None
@@ -94,7 +97,7 @@ class NetworkCoordinator(DataUpdateCoordinator[dict[str, list[Departure]]]):
         if self.data is None or any(stop.key not in self.data for stop in self.stops.values()):
             return True
         # Stations followed since the last update (an entry of stations alone joining the network): fetched now too.
-        return bool(self._mobility_wanted) and self.provider.has_mobility and not self.mobility
+        return bool(self._mobility_wanted) and self.provider.has_mobility and not self.mobility_fetched
 
     @callback
     def async_fetch_new_stops(self) -> None:
@@ -166,11 +169,15 @@ class NetworkCoordinator(DataUpdateCoordinator[dict[str, list[Departure]]]):
         if self._mobility_wanted and self.provider.has_mobility:
             try:
                 self.mobility = {m.key: m for m in await self.provider.mobility()}
+                self.mobility_fetched = True
+                self.mobility_error = None
             except ProviderError as err:
-                # The stations are all an entry of stations alone has: its first failure fails the update.
-                if not stops and not self.mobility:
+                # The last figures are kept, flagged stale on the sensors. A network of stations alone has nothing
+                # else: the update fails (unavailable at first, then `last_error`, as for the departures).
+                self.mobility_error = err
+                if not stops:
                     raise
-                _LOGGER.debug("Could not refresh the %s stations: %s", self.provider.network_name, err)
+                _LOGGER.warning("%s stations not updated, keeping the last ones: %s", self.provider.network_name, err)
 
     @staticmethod
     def _fresh(departures: dict[str, list[Departure]]) -> dict[str, list[Departure]]:

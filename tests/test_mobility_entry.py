@@ -23,7 +23,7 @@ def make_mobility_entry(hass: HomeAssistant, *keys: str) -> MockConfigEntry:
     names = {"bike:5505": "Sainte-Anne", "bike:5509": "Saint-Georges Piscine", "park:HFR": "Henri Fréville"}
     entry = MockConfigEntry(
         domain=DOMAIN,
-        title="STAR P+R",
+        title="STAR bikes & P+R",
         unique_id="star_mobility",
         data={"provider": "star", "kind": "mobility"},
         options={"mobility": list(keys), "mobility_names": {k: names[k] for k in keys}},
@@ -53,7 +53,7 @@ async def test_flow_creates_an_entry_of_stations_alone(hass: HomeAssistant, aioc
     assert result["errors"] == {"mobility": "no_station_selected"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"mobility": ["park:HFR", "bike:5505"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "STAR P+R"
+    assert result["title"] == "STAR bikes & P+R"
     assert result["data"] == {"provider": "star", "kind": "mobility"}
     assert result["options"] == {
         "mobility": ["park:HFR", "bike:5505"],
@@ -151,13 +151,14 @@ async def test_options_of_an_entry_of_stations(hass: HomeAssistant, aioclient_mo
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"mobility": [], "scan_interval": 60})
     assert result["errors"] == {"mobility": "no_station_selected"}
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"mobility": ["park:HFR", "bike:5509"], "scan_interval": 120}
+        result["flow_id"], {"mobility": ["park:HFR", "bike:5509"], "scan_interval": 120, "api_key": " key "}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options == {
         "mobility": ["park:HFR", "bike:5509"],
         "mobility_names": {"park:HFR": "Henri Fréville", "bike:5509": "Saint-Georges Piscine"},
         "scan_interval": 120,
+        "api_key": "key",
     }
 
 
@@ -168,3 +169,53 @@ def test_all_stations_keep_a_followed_one_gone() -> None:
     assert list(choices) == ["park:HFR", "bike:1", "bike:9"]
     assert choices["bike:9"] == ("Gone", "Gone")
     assert _all_stations([], ["park:X"])["park:X"] == ("X", "P+R X")
+
+
+async def test_stations_failing_later_are_flagged_stale(hass: HomeAssistant, aioclient_mock) -> None:
+    entry = make_mobility_entry(hass, "park:HFR")
+    await setup(hass, aioclient_mock, entry)
+    sensor = "sensor.star_bikes_and_p_r_free_spaces_at_henri_freville"
+    assert hass.states.get(sensor).attributes["stale"] is False
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(data.BIKES_URL, status=503)
+    aioclient_mock.get(data.PARKS_URL, status=503)
+    coordinator = entry.runtime_data
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    # The last figures are kept, flagged stale, and the network's error is told.
+    state = hass.states.get(sensor)
+    assert state.state == "196" and state.attributes["stale"] is True
+    assert coordinator.last_error is not None
+
+
+async def test_stations_failing_beside_a_stop_are_flagged_stale(hass: HomeAssistant, aioclient_mock) -> None:
+    entry = make_entry(hass, lines=("0004",), mobility=["park:HFR"], mobility_names={"park:HFR": "Henri Fréville"})
+    await setup(hass, aioclient_mock, entry)
+    sensor = "sensor.star_republique_free_spaces_at_henri_freville"
+    assert hass.states.get(sensor).state == "196"
+    aioclient_mock.clear_requests()
+    # The first mock that matches answers: the car parks fail, the rest of the network answers.
+    aioclient_mock.get(data.PARKS_URL, status=503)
+    data.mock_network(aioclient_mock)
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    # The departures are fine: only the stations are flagged.
+    assert entry.runtime_data.last_error is None
+    state = hass.states.get(sensor)
+    assert state.state == "196" and state.attributes["stale"] is True
+
+
+def test_no_endless_station_fetch_for_a_network_without_any() -> None:
+    from custom_components.public_transport.coordinator import NetworkCoordinator
+
+    coordinator = object.__new__(NetworkCoordinator)
+    coordinator.data = {}
+    coordinator.stops = {}
+    coordinator._mobility_wanted = {"e": ["park:X"]}  # noqa: SLF001
+    coordinator.provider = type("P", (), {"has_mobility": True})()
+    coordinator.mobility = {}
+    coordinator.mobility_fetched = False
+    assert coordinator.missing_stops()
+    # Fetched once, even with no station listed: nothing left to fetch at setup.
+    coordinator.mobility_fetched = True
+    assert not coordinator.missing_stops()

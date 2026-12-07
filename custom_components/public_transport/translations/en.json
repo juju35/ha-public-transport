@@ -105,10 +105,12 @@
         "title": "Bike stations and P+R",
         "data": {
           "mobility": "Stations",
-          "scan_interval": "Update interval"
+          "scan_interval": "Update interval",
+          "api_key": "API key (optional)"
         },
         "data_description": {
-          "mobility": "Each station followed gets a sensor: bikes and free docks, or free spaces."
+          "mobility": "Each station followed gets a sensor: bikes and free docks, or free spaces.",
+          "api_key": "Leave empty to use the open data API without a key (an emptied field removes the key)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "The departures could not be updated: {error}"
+      "message": "The data could not be updated: {error}"
     },
     "no_stop": {
-      "message": "No stop of Public Transport is loaded."
+      "message": "No entry of Public Transport is loaded."
     }
   },
   "services": {

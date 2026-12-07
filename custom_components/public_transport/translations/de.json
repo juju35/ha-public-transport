@@ -105,10 +105,12 @@
         "title": "Fahrradstationen und P+R",
         "data": {
           "mobility": "Stationen",
-          "scan_interval": "Aktualisierungsintervall"
+          "scan_interval": "Aktualisierungsintervall",
+          "api_key": "API-Schlüssel (optional)"
         },
         "data_description": {
-          "mobility": "Jede verfolgte Station erhält einen Sensor: Fahrräder und freie Stellplätze oder freie Plätze."
+          "mobility": "Jede verfolgte Station erhält einen Sensor: Fahrräder und freie Stellplätze oder freie Plätze.",
+          "api_key": "Leer lassen, um die Open-Data-API ohne Schlüssel zu nutzen (ein geleertes Feld entfernt den Schlüssel)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Die Abfahrten konnten nicht aktualisiert werden: {error}"
+      "message": "Die Daten konnten nicht aktualisiert werden: {error}"
     },
     "no_stop": {
-      "message": "Keine Haltestelle von Public Transport ist geladen."
+      "message": "Kein Eintrag von Public Transport ist geladen."
     }
   },
   "services": {

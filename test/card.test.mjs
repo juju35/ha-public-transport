@@ -676,6 +676,7 @@ test('bikes and P+R: stations found from the registry, bike stations first', () 
     'sensor.star_bikes_gares': { platform: 'public_transport', translation_key: 'bike_station' },
     'sensor.central_next_departure': { platform: 'public_transport', translation_key: 'next_departure' },
     'sensor.other': { platform: 'other', translation_key: 'bike_station' },
+    'sensor.star_bikes_republique': { platform: 'public_transport', translation_key: 'bike_station', hidden: true },
   };
   const found = TransportMobilityCard._findEntities({ states, entities });
   assert.deepEqual(JSON.parse(JSON.stringify(found)), ['sensor.star_bikes_gares', 'sensor.star_spaces_poterie']);
@@ -704,17 +705,22 @@ test('bikes and P+R: banner and rows', () => {
   const banner = card._renderBanner(stations, t);
   assert.match(banner, /st-disrupted/);
   assert.match(banner, /<div class="name">Bikes and P\+R<\/div>/);
-  assert.match(banner, /1 empty or full/);
-  assert.match(banner, /4 followed · STAR/);
+  assert.match(banner, /Empty or full: 1/);
+  assert.match(banner, /Followed: 4 · STAR/);
   assert.match(banner, /logos\/star\.svg/);
   assert.match(banner, /class="psign"/);
   const list = card._renderList(stations, t);
   assert.match(list, /Bike stations[\s\S]*République[\s\S]*Park and ride[\s\S]*P\+R Poterie/);
-  assert.match(list, /<b>13<\/b><span>7 docks<\/span>/);
+  assert.match(list, /<b>13<\/b><span>Free docks: 7<\/span>/);
   assert.match(list, /<b>212<\/b><span>\/ 450<\/span>/);
   assert.match(list, /Disabled 8 · Electric 4 · Car-pool 10/);
   assert.match(list, /class="mrow park crit"[^>]*data-entity="sensor\.star_spaces_freville"/);
   assert.match(list, /<b>Full<\/b>/);
+  // The stations not updated: the figures kept, the banner red, Offline.
+  const stale = makeMobility({}, { 'sensor.s': station(4, { kind: 'bike', name: 'S', stale: true }) });
+  const sb = stale._renderBanner(stale._stops(), t);
+  assert.match(sb, /st-disrupted/);
+  assert.match(sb, />Offline</);
   // Only one kind: its own title; all well: Available, in green.
   const bikes = makeMobility({ entities: ['sensor.star_bikes_republique'] });
   const b = bikes._renderBanner(bikes._stops(), t);
@@ -761,4 +767,9 @@ test('bikes and P+R: a row opens the sensor, refresh asks for the entries shown'
 test('bikes and P+R: an editor of its own options', () => {
   const names = transportMobilityEditorSchema(TransportI18n.en.editor).flatMap((f) => (f.schema ? f.schema.map((x) => x.name) : [f.name]));
   assert.deepEqual(JSON.parse(JSON.stringify(names)), ['entities', 'title', 'show_title', 'show_scene', 'show_refresh', 'illustration_theme', 'language']);
+  const only = transportMobilityEditorSchema(TransportI18n.en.editor, ['sensor.a'])[0].selector.entity;
+  assert.deepEqual(JSON.parse(JSON.stringify(only.include_entities)), ['sensor.a']);
+  // No countdown to follow: no clock.
+  assert.equal(TransportMobilityCard.prototype._ticks(), false);
+  assert.equal(TransportCard.prototype._ticks(), true);
 });

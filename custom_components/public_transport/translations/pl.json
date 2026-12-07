@@ -105,10 +105,12 @@
         "title": "Stacje rowerowe i P+R",
         "data": {
           "mobility": "Stacje",
-          "scan_interval": "Interwał aktualizacji"
+          "scan_interval": "Interwał aktualizacji",
+          "api_key": "Klucz API (opcjonalny)"
         },
         "data_description": {
-          "mobility": "Każda śledzona stacja ma czujnik: rowery i wolne stojaki albo wolne miejsca."
+          "mobility": "Każda śledzona stacja ma czujnik: rowery i wolne stojaki albo wolne miejsca.",
+          "api_key": "Pozostaw puste, aby używać API otwartych danych bez klucza (wyczyszczenie pola usuwa klucz)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Nie udało się zaktualizować odjazdów: {error}"
+      "message": "Nie udało się zaktualizować danych: {error}"
     },
     "no_stop": {
-      "message": "Żaden przystanek Public Transport nie jest załadowany."
+      "message": "Żaden wpis Public Transport nie jest załadowany."
     }
   },
   "services": {

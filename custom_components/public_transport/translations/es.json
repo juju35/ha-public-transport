@@ -105,10 +105,12 @@
         "title": "Estaciones de bicicletas y P+R",
         "data": {
           "mobility": "Estaciones",
-          "scan_interval": "Intervalo de actualización"
+          "scan_interval": "Intervalo de actualización",
+          "api_key": "Clave de API (opcional)"
         },
         "data_description": {
-          "mobility": "Cada estación seguida tiene un sensor: bicicletas y anclajes libres, o plazas libres."
+          "mobility": "Cada estación seguida tiene un sensor: bicicletas y anclajes libres, o plazas libres.",
+          "api_key": "Déjelo vacío para usar la API de datos abiertos sin clave (vaciar el campo elimina la clave)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "No se pudieron actualizar las salidas: {error}"
+      "message": "No se pudieron actualizar los datos: {error}"
     },
     "no_stop": {
-      "message": "No hay ninguna parada de Public Transport cargada."
+      "message": "No hay ninguna entrada de Public Transport cargada."
     }
   },
   "services": {

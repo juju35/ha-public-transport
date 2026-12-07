@@ -120,7 +120,7 @@ export class TransportCard extends HTMLElement {
     // Back on the page after leaving it: drawn again in its default state.
     this._render();
     // The countdown follows the clock between two sensor updates.
-    if (!this._timer) this._timer = setInterval(() => this._render(), 15000);
+    if (!this._timer && this._ticks()) this._timer = setInterval(() => this._render(), 15000);
     // A new width (or the web font loaded): the status pill is fitted again, in the next frame.
     if (typeof ResizeObserver === 'function') {
       this._resize = this._resize || new ResizeObserver((entries) => {
@@ -283,6 +283,11 @@ export class TransportCard extends HTMLElement {
     if (count && this._config.show_alerts) return { cls: level >= 3 ? 'crit' : 'warn', text: transportFill(t.alerts_count, { n: count }), n: count };
     if (!departures.length) return stops.some((s) => s.st) ? { cls: 'idle', text: t.no_departures_short } : null;
     return departures.some((d) => d.realtime) ? { cls: 'ok live', text: t.realtime } : { cls: 'idle', text: t.timetable };
+  }
+
+  // Whether the card follows the clock between two sensor updates (the countdowns; not the bikes and P+R card).
+  _ticks() {
+    return true;
   }
 
   // What the card says with nothing to show (the bikes and P+R card has its own).

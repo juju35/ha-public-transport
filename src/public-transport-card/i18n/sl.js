@@ -54,7 +54,7 @@ export default {
   mob_ok: 'Prosto',
   mob_low: 'Skoraj prazno: {n}',
   mob_out: 'Prazno ali polno: {n}',
-  mob_docks: 'Stojala: {n}',
+  mob_docks: 'Prosta stojala: {n}',
   mob_full: 'Polno',
   mob_no_entity: 'Ni najdene postaje. Spremljajte postaje koles ali parkirišča P+R v integraciji Public Transport ali nastavite »entities«.',
   editor: {

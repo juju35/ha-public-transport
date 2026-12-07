@@ -54,7 +54,7 @@ export default {
   mob_ok: 'Voľné',
   mob_low: 'Takmer prázdne: {n}',
   mob_out: 'Prázdne alebo plné: {n}',
-  mob_docks: 'Stojany: {n}',
+  mob_docks: 'Voľné stojany: {n}',
   mob_full: 'Plné',
   mob_no_entity: 'Nenašla sa žiadna stanica. Sledujte stanice bicyklov alebo parkoviská P+R v integrácii Public Transport, alebo nastavte „entities“.',
   editor: {

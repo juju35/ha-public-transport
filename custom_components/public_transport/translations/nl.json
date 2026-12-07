@@ -105,10 +105,12 @@
         "title": "Fietsstations en P+R",
         "data": {
           "mobility": "Stations",
-          "scan_interval": "Update-interval"
+          "scan_interval": "Update-interval",
+          "api_key": "API-sleutel (optioneel)"
         },
         "data_description": {
-          "mobility": "Elk gevolgd station krijgt een sensor: fietsen en vrije docks, of vrije plaatsen."
+          "mobility": "Elk gevolgd station krijgt een sensor: fietsen en vrije docks, of vrije plaatsen.",
+          "api_key": "Laat leeg om de open-data-API zonder sleutel te gebruiken (een leeggemaakt veld verwijdert de sleutel)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "De vertrekken konden niet worden bijgewerkt: {error}"
+      "message": "De gegevens konden niet worden bijgewerkt: {error}"
     },
     "no_stop": {
-      "message": "Er is geen halte van Public Transport geladen."
+      "message": "Er is geen invoer van Public Transport geladen."
     }
   },
   "services": {

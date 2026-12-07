@@ -105,10 +105,12 @@
         "title": "Stazioni bici e P+R",
         "data": {
           "mobility": "Stazioni",
-          "scan_interval": "Intervallo di aggiornamento"
+          "scan_interval": "Intervallo di aggiornamento",
+          "api_key": "Chiave API (facoltativa)"
         },
         "data_description": {
-          "mobility": "Ogni stazione seguita ha un sensore: bici e stalli liberi, oppure posti liberi."
+          "mobility": "Ogni stazione seguita ha un sensore: bici e stalli liberi, oppure posti liberi.",
+          "api_key": "Lascia vuoto per usare l'API open data senza chiave (svuotare il campo rimuove la chiave)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Impossibile aggiornare le partenze: {error}"
+      "message": "Impossibile aggiornare i dati: {error}"
     },
     "no_stop": {
-      "message": "Nessuna fermata di Public Transport è caricata."
+      "message": "Nessuna voce di Public Transport è caricata."
     }
   },
   "services": {

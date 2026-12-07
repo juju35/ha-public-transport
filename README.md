@@ -371,7 +371,7 @@ Copy `custom_components/public_transport/` to `/config/custom_components/public_
 
 Add the integration again for each stop. Each stop is a device with its own sensors.
 
-**Bike stations and P+R alone** (STAR): after choosing the network, pick **Bike stations and P+R** instead of **Departures at a stop**, then tick the park-and-rides and bike-share stations to follow — no stop needed. One such entry per network, a device *STAR bikes and P+R* with a sensor per station, shown by the [bikes and P+R card](#bikes-and-pr-card). Its options (**Configure**) change the stations and the update interval.
+**Bike stations and P+R alone** (STAR): after choosing the network, pick **Bike stations and P+R** instead of **Departures at a stop**, then tick the park-and-rides and bike-share stations to follow — no stop needed. One such entry per network, a device *STAR bikes and P+R* with a sensor per station, shown by the [bikes and P+R card](#bikes-and-pr-card). Its options (**Configure**) change the stations, the update interval and the API key.
 
 Options (**Configure** button):
 
@@ -396,7 +396,7 @@ For a stop named *République*:
 | `binary_sensor.star_republique_traffic_alert` | `on` while an alert concerns a followed line | `level` (1 to 3), `alerts` |
 | `sensor.star_bikes_and_p_r_free_spaces_at_poterie` | Free spaces at a park-and-ride followed on its own (the same for bike stations: `sensor.star_bikes_and_p_r_bikes_at_…`) | the same as above |
 
-Every station sensor also carries `network`, `logo` and `config_entry_id`, read by the bikes and P+R card.
+Every station sensor also carries `network`, `logo`, `config_entry_id` and `stale` (`true` while the last fetch of the stations failed: the figures are those of the fetch before), read by the bikes and P+R card.
 
 The timestamp states work as they are in automations and in the standard cards (`Next departure: in 4 minutes`):
 
@@ -484,7 +484,7 @@ The mini card takes the same options; `max_departures` applies to its full view,
 `custom:public-transport-mobility-card` shows the followed bike-share stations and park-and-rides on their own (STAR), whether they are followed with a stop or alone:
 
 - the banner: *Bikes and P+R* (or *Bike stations*, *Park and ride* when it shows one kind), the number of stations and the network's logo; at the right, the bike station and the P+R car park under the skyline, with as many bikes and cars as there are left at the first station of each kind
-- the status pill: *Available* (green), *n running low* (amber: under 3 bikes, under 10 % of the spaces), *n empty or full* (red: no bike, no space), *Closed*, or *Offline* when no sensor reads
+- the status pill: *Available* (green), *Running low: n* (amber: under 3 bikes, under 10 % of the spaces), *Empty or full: n* (red: no bike, no space), *Closed*, or *Offline* (red when the last fetch failed and the figures are the previous ones, grey when no sensor reads)
 - one row per station, bike stations first: its round icon in the colour of its level, its name and a 6-segment gauge, the bikes with the free docks, or the free spaces out of the capacity with those for the disabled, electric cars and car-pooling (*Full* at 0); a tap opens the sensor
 
 ```yaml
@@ -497,7 +497,7 @@ title: P+R
 
 | Option | Default | Description |
 |---|---|---|
-| `entities` | every station | Station sensors to show (bike stations first, then park-and-rides, each in this order) |
+| `entities` | every station | Station sensors to show (bike stations first, then park-and-rides, each in this order); without it, every station sensor that is not hidden |
 | `title` | by the stations shown | Card title |
 | `show_title` | `true` | Show the title on the banner |
 | `show_scene` | `true` | Show the banner's picture and its road |

@@ -46,11 +46,14 @@ export function transportEditorSchema(t) {
 
 // The bikes and P+R card's options: its station sensors, the title and the banner.
 // The departures' editor without what only applies to departures (alerts, nearby strip, departures, time format).
-export function transportMobilityEditorSchema(t) {
+// The station sensors are offered alone (`stations`: their entity IDs, when Home Assistant is known).
+export function transportMobilityEditorSchema(t, stations) {
   var keep = ['title', 'illustration_theme', 'language'];
   var toggles = ['show_title', 'show_scene', 'show_refresh'];
+  var entity = { multiple: true, filter: { domain: 'sensor', integration: 'public_transport' } };
+  if (stations?.length) entity.include_entities = stations;
   return transportEditorSchema(t).flatMap((f) => {
-    if (f.name === 'entities') return [{ name: 'entities', selector: { entity: { multiple: true, filter: { domain: 'sensor', integration: 'public_transport' } } } }];
+    if (f.name === 'entities') return [{ name: 'entities', selector: { entity: entity } }];
     if (f.type === 'grid') return [Object.assign({}, f, { schema: f.schema.filter((x) => toggles.includes(x.name)) })];
     return keep.includes(f.name) ? [f] : [];
   });
@@ -120,7 +123,7 @@ export class TransportCardEditor extends HTMLElement {
 
 export class TransportMobilityEditor extends TransportCardEditor {
   _schema(t) {
-    return transportMobilityEditorSchema(t);
+    return transportMobilityEditorSchema(t, TransportMobilityCard._findEntities(this._hass));
   }
 
   _defaults() {

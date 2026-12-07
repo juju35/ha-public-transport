@@ -105,10 +105,12 @@
         "title": "Estações de bicicletas e P+R",
         "data": {
           "mobility": "Estações",
-          "scan_interval": "Intervalo de atualização"
+          "scan_interval": "Intervalo de atualização",
+          "api_key": "Chave de API (opcional)"
         },
         "data_description": {
-          "mobility": "Cada estação acompanhada tem um sensor: bicicletas e docas livres, ou vagas livres."
+          "mobility": "Cada estação acompanhada tem um sensor: bicicletas e docas livres, ou vagas livres.",
+          "api_key": "Deixe vazio para usar a API de dados abertos sem chave (esvaziar o campo remove a chave)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Não foi possível atualizar as partidas: {error}"
+      "message": "Não foi possível atualizar os dados: {error}"
     },
     "no_stop": {
-      "message": "Nenhuma paragem de Public Transport está carregada."
+      "message": "Nenhuma entrada do Public Transport está carregada."
     }
   },
   "services": {

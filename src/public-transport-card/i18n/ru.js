@@ -54,7 +54,7 @@ export default {
   mob_ok: 'Доступно',
   mob_low: 'Почти пусто: {n}',
   mob_out: 'Пусто или полно: {n}',
-  mob_docks: 'Стойки: {n}',
+  mob_docks: 'Свободные стойки: {n}',
   mob_full: 'Мест нет',
   mob_no_entity: 'Станции не найдены. Отслеживайте велостанции или парковки P+R в интеграции Public Transport или задайте «entities».',
   editor: {

@@ -54,7 +54,7 @@ export default {
   mob_ok: 'Volno',
   mob_low: 'Téměř prázdné: {n}',
   mob_out: 'Prázdné nebo plné: {n}',
-  mob_docks: 'Stojany: {n}',
+  mob_docks: 'Volné stojany: {n}',
   mob_full: 'Plno',
   mob_no_entity: 'Nenalezena žádná stanice. Sledujte stanice kol nebo parkoviště P+R v integraci Public Transport, nebo nastavte „entities“.',
   editor: {

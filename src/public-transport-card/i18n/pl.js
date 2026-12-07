@@ -54,7 +54,7 @@ export default {
   mob_ok: 'Dostępne',
   mob_low: 'Prawie puste: {n}',
   mob_out: 'Puste lub pełne: {n}',
-  mob_docks: 'Stojaki: {n}',
+  mob_docks: 'Wolne stojaki: {n}',
   mob_full: 'Pełny',
   mob_no_entity: 'Nie znaleziono stacji. Śledź stacje rowerowe lub parkingi P+R w integracji Public Transport albo ustaw „entities”.',
   editor: {

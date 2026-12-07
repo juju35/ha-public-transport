@@ -105,10 +105,12 @@
         "title": "Stations de vélos et P+R",
         "data": {
           "mobility": "Stations",
-          "scan_interval": "Intervalle de mise à jour"
+          "scan_interval": "Intervalle de mise à jour",
+          "api_key": "Clé d'API (facultative)"
         },
         "data_description": {
-          "mobility": "Chaque station suivie a un capteur : vélos et bornes libres, ou places libres."
+          "mobility": "Chaque station suivie a un capteur : vélos et bornes libres, ou places libres.",
+          "api_key": "Laissez vide pour utiliser l'API open data sans clé (vider le champ retire la clé)."
         }
       }
     },
@@ -145,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Les départs n'ont pas pu être mis à jour : {error}"
+      "message": "Les données n'ont pas pu être mises à jour : {error}"
     },
     "no_stop": {
-      "message": "Aucun arrêt de Public Transport n'est chargé."
+      "message": "Aucune entrée de Public Transport n'est chargée."
     }
   },
   "services": {
