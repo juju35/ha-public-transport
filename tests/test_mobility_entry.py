@@ -115,8 +115,11 @@ async def test_sensors_without_a_stop(hass: HomeAssistant, aioclient_mock) -> No
 
 async def test_shares_the_network_with_a_stop(hass: HomeAssistant, aioclient_mock) -> None:
     stop = make_entry(hass, lines=("0004",))
+    await setup(hass, aioclient_mock, stop)
+    # Added once the stop's departures are there: its stations are fetched right away, not at the next update.
     stations = make_mobility_entry(hass, "park:HFR")
-    await setup(hass, aioclient_mock, stop, stations)
+    await hass.config_entries.async_setup(stations.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert stop.runtime_data is stations.runtime_data
     assert hass.states.get("sensor.star_republique_next_departure").state != "unavailable"
     assert hass.states.get("sensor.star_bikes_and_p_r_free_spaces_at_henri_freville").state == "196"

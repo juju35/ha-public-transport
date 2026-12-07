@@ -91,7 +91,10 @@ class NetworkCoordinator(DataUpdateCoordinator[dict[str, list[Departure]]]):
 
     def missing_stops(self) -> bool:
         """Whether a followed stop has no departures fetched yet (or nothing was fetched at all)."""
-        return self.data is None or any(stop.key not in self.data for stop in self.stops.values())
+        if self.data is None or any(stop.key not in self.data for stop in self.stops.values()):
+            return True
+        # Stations followed since the last update (an entry of stations alone joining the network): fetched now too.
+        return bool(self._mobility_wanted) and self.provider.has_mobility and not self.mobility
 
     @callback
     def async_fetch_new_stops(self) -> None:
