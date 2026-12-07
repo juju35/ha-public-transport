@@ -99,8 +99,8 @@ async def test_sensors_without_a_stop(hass: HomeAssistant, aioclient_mock) -> No
     assert bikes.attributes["network"] == "STAR"
     assert bikes.attributes["logo"] == "/public_transport_static/logos/star.svg"
     assert states["sensor.star_bikes_and_p_r_free_spaces_at_henri_freville"].state == "196"
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, entry.entry_id)})
-    assert device is not None and device.name == "STAR bikes and P+R"
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert [d.name for d in devices] == ["STAR bikes and P+R"]
     # Neither departures, lines nor alerts are asked for.
     for url in (data.PASSAGES_BUS, data.PASSAGES_METRO, data.LINES_BUS, data.ALERTS_URL):
         assert not data.calls_to(aioclient_mock, url), url
