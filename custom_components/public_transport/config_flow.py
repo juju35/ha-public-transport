@@ -1,4 +1,5 @@
-"""Config flow: network, stop search, stop, lines. One config entry per stop."""
+"""Config flow: network, stop search, stop, lines. One config entry per stop; on a network that publishes them, an
+entry of bike-share stations and park-and-rides alone instead (one per network)."""
 
 from __future__ import annotations
 
@@ -24,8 +25,9 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.util.location import distance as geo_distance
 
-from . import entry_stop, provider_options
+from . import entry_stop, is_mobility_entry, provider_options
 from .const import (
+    CONF_KIND,
     CONF_LINES,
     CONF_MAX_DEPARTURES,
     CONF_MOBILITY,
@@ -42,6 +44,7 @@ from .const import (
     DEFAULT_MAX_DEPARTURES,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    KIND_MOBILITY,
     MAX_MOBILITY_CHOICES,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
@@ -67,6 +70,34 @@ PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 def _line_label(line: Line) -> str:
     return f"{line.short_name} — {line.long_name}" if line.long_name else line.short_name
+
+
+def _stations_selector(stations: dict[str, tuple[str, str]]) -> SelectSelector:
+    return SelectSelector(
+        SelectSelectorConfig(
+            options=[SelectOptionDict(value=key, label=label) for key, (_, label) in stations.items()],
+            multiple=True,
+            mode=SelectSelectorMode.LIST,
+        )
+    )
+
+
+def _station_label(kind: str, name: str) -> str:
+    return f"P+R {name}" if kind == "park" else name
+
+
+def _all_stations(
+    stations: list[Mobility], followed: list[str] | None = None, names: dict[str, str] | None = None
+) -> dict[str, tuple[str, str]]:
+    """(name, label) by key of every station of the network: the park-and-rides, then the bike-share stations, each
+    by name; a followed station the network does not list (now or offline) stays, under the name it was chosen with."""
+    ranked = sorted(stations, key=lambda s: (s.kind != "park", s.name.lower()))
+    choices = {s.key: (s.name, _station_label(s.kind, s.name)) for s in ranked}
+    for key in followed or []:
+        kind, _, ident = key.partition(":")
+        name = (names or {}).get(key, ident)
+        choices.setdefault(key, (name, _station_label(kind, name)))
+    return choices
 
 
 def _lines_selector(lines: list[Line]) -> SelectSelector:
@@ -98,6 +129,7 @@ class PublicTransportConfigFlow(ConfigFlow, domain=DOMAIN):
         self._download: asyncio.Task[None] | None = None
         self._progress_shown = False
         self._provider_instance: Provider | None = None
+        self._stations: dict[str, tuple[str, str]] = {}
 
     def _provider(self) -> Provider:
         """One provider for the whole flow: a generic one keeps the timetable it read for the next steps."""
@@ -121,8 +153,14 @@ class PublicTransportConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self._user_form({CONF_API_KEY: "api_key_required"})
             if cls.needs_network:
                 return await self.async_step_network_search()
+            if cls.has_mobility:
+                return await self.async_step_kind()
             return await self.async_step_search()
         return self._user_form({})
+
+    async def async_step_kind(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """A network that also publishes them: a stop's departures, or bike-share stations and park-and-rides alone."""
+        return self.async_show_menu(step_id="kind", menu_options=["search", "mobility"])
 
     def _user_form(self, errors: dict[str, str]) -> ConfigFlowResult:
         options = [
@@ -231,6 +269,48 @@ class PublicTransportConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"network": self._provider().network_name},
         )
 
+    async def async_step_mobility(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Bike-share stations and park-and-rides followed alone, with no stop: one entry per network."""
+        provider = self._provider()
+        unique_id = f"{provider.key}_{KIND_MOBILITY}"
+        if any(entry.unique_id == unique_id for entry in self._async_current_entries(include_ignore=False)):
+            return self.async_abort(reason="mobility_configured")
+        await self.async_set_unique_id(unique_id)
+        if not self._stations:
+            try:
+                found = await provider.mobility()
+            except ProviderAuthError:
+                return self._user_form({"base": "invalid_auth"})
+            except ProviderError:
+                return self.async_abort(reason="cannot_connect")
+            if not found:
+                return self.async_abort(reason="no_station")
+            self._stations = _all_stations(found)
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            picked = [key for key in user_input.get(CONF_MOBILITY) or [] if key in self._stations]
+            if not picked:
+                errors[CONF_MOBILITY] = "no_station_selected"
+            else:
+                data: dict[str, Any] = {CONF_PROVIDER: self._provider_id, CONF_KIND: KIND_MOBILITY}
+                if self._api_key:
+                    data[CONF_API_KEY] = self._api_key
+                return self.async_create_entry(
+                    title=f"{provider.network_name} P+R",
+                    data=data,
+                    options={
+                        CONF_MOBILITY: picked,
+                        CONF_MOBILITY_NAMES: {key: self._stations[key][0] for key in picked},
+                    },
+                )
+        schema = vol.Schema({vol.Required(CONF_MOBILITY, default=[]): _stations_selector(self._stations)})
+        return self.async_show_form(
+            step_id="mobility",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"network": provider.network_name},
+        )
+
     async def async_step_stop(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -307,6 +387,8 @@ class PublicTransportOptionsFlow(OptionsFlow):
     """Lines followed, polling interval, departures kept and the network's API key."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if is_mobility_entry(self.config_entry):
+            return await self.async_step_stations(user_input)
         entry = self.config_entry
         errors: dict[str, str] = {}
         names: dict[str, str] = dict(entry.data.get(CONF_LINE_NAMES, {}))
@@ -361,18 +443,52 @@ class PublicTransportOptionsFlow(OptionsFlow):
             }
         )
         if stations:
-            schema = schema.extend(
-                {
-                    vol.Optional(CONF_MOBILITY, default=followed): SelectSelector(
-                        SelectSelectorConfig(
-                            options=[SelectOptionDict(value=key, label=label) for key, (_, label) in stations.items()],
-                            multiple=True,
-                            mode=SelectSelectorMode.LIST,
-                        )
-                    )
-                }
-            )
+            schema = schema.extend({vol.Optional(CONF_MOBILITY, default=followed): _stations_selector(stations)})
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
+
+    async def async_step_stations(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """An entry of stations alone: the stations followed and the update interval."""
+        entry = self.config_entry
+        errors: dict[str, str] = {}
+        followed = list(entry.options.get(CONF_MOBILITY, []))
+        names: dict[str, str] = dict(entry.options.get(CONF_MOBILITY_NAMES, {}))
+        coordinator = getattr(entry, "runtime_data", None)
+        found: list[Mobility] = []
+        if coordinator is not None:
+            try:
+                found = list(coordinator.mobility.values()) or await coordinator.provider.mobility()
+            except ProviderError:
+                found = []
+        stations = _all_stations(found, followed, names)
+        if user_input is not None:
+            picked = [key for key in user_input.get(CONF_MOBILITY) or [] if key in stations]
+            if not picked:
+                errors[CONF_MOBILITY] = "no_station_selected"
+            else:
+                return self.async_create_entry(
+                    data={
+                        CONF_MOBILITY: picked,
+                        CONF_MOBILITY_NAMES: {key: stations[key][0] for key in picked},
+                        CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
+                    }
+                )
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_MOBILITY, default=followed): _stations_selector(stations),
+                vol.Required(
+                    CONF_SCAN_INTERVAL, default=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=MIN_SCAN_INTERVAL,
+                        max=MAX_SCAN_INTERVAL,
+                        step=10,
+                        unit_of_measurement="s",
+                        mode=NumberSelectorMode.BOX,
+                    )
+                ),
+            }
+        )
+        return self.async_show_form(step_id="stations", data_schema=schema, errors=errors)
 
     async def _stations(self, entry: ConfigEntry, followed: list[str]) -> dict[str, tuple[str, str]]:
         """Bike-share stations and park-and-rides to follow with the stop: (name, label) by key, nearest first within
@@ -451,7 +567,7 @@ def _station_choices(
         near = place is None or (dist is not None and dist <= MOBILITY_RADIUS)
         if station.key not in followed and (not near or len(choices) >= MAX_MOBILITY_CHOICES):
             continue
-        name = f"P+R {station.name}" if station.kind == "park" else station.name
+        name = _station_label(station.kind, station.name)
         where = (
             "" if dist is None else (f" · {dist / 1000:.1f} km" if dist >= 1000 else f" · {round(dist / 10) * 10} m")
         )

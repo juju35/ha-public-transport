@@ -9,6 +9,7 @@ _.extra_state_attributes  # unused property (custom_components/public_transport/
 PublicTransportConfigFlow  # unused class (custom_components/public_transport/config_flow.py:63)
 VERSION  # unused variable (custom_components/public_transport/config_flow.py:66)
 _.async_step_user  # unused method (custom_components/public_transport/config_flow.py:78)
+_.async_step_mobility  # unused method (custom_components/public_transport/config_flow.py:272)
 _.async_get_options_flow  # unused method (custom_components/public_transport/config_flow.py:189)
 _.async_step_init  # unused method (custom_components/public_transport/config_flow.py:198)
 _._async_update_data  # unused method (custom_components/public_transport/coordinator.py:64)

@@ -1,4 +1,4 @@
-"""Base entity: one service device per followed stop."""
+"""Base entity: one service device per followed stop (or per entry of bike-share stations and park-and-rides)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ class PublicTransportEntity(CoordinatorEntity[NetworkCoordinator]):
 
     _attr_has_entity_name = True
 
-    def __init__(self, entry: PublicTransportConfigEntry, stop: Stop, key: str) -> None:
+    def __init__(self, entry: PublicTransportConfigEntry, stop: Stop | None, key: str) -> None:
         super().__init__(entry.runtime_data)
         provider = entry.runtime_data.provider
         self.entry = entry
@@ -25,6 +25,17 @@ class PublicTransportEntity(CoordinatorEntity[NetworkCoordinator]):
         self._attr_translation_key = key
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_attribution = f"Data: {provider.network_name} open data"
+        if stop is None:
+            # Stations alone: « STAR bikes and park-and-rides », named in the user's language.
+            self._attr_device_info = DeviceInfo(
+                identifiers={(DOMAIN, entry.entry_id)},
+                translation_key="mobility",
+                translation_placeholders={"network": provider.network_name},
+                manufacturer=provider.network_name,
+                entry_type=DeviceEntryType.SERVICE,
+                configuration_url=provider.url,
+            )
+            return
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=f"{provider.network_name} {stop.name}",

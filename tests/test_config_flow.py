@@ -20,6 +20,11 @@ async def _to_search(hass, **extra):
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"provider": "star", **extra})
+    # STAR also publishes bike stations and park-and-rides: a menu asks what to follow.
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "kind"
+    assert result["menu_options"] == ["search", "mobility"]
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "search"})
     assert result["step_id"] == "search"
     return result
 
@@ -77,7 +82,7 @@ async def test_search_errors(hass, aioclient_mock) -> None:
     aioclient_mock.clear_requests()
     data.mock_network(aioclient_mock)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"provider": "star", "api_key": "ok"})
-    assert result["step_id"] == "search"
+    assert result["step_id"] == "kind"
 
 
 def test_stop_label_keeps_a_few_destinations() -> None:

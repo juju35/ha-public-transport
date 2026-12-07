@@ -7,4 +7,5 @@ import "./i18n-helpers.js";
 import "./banner-s-illustration.js";
 import "./public-transport-card-2.js";
 import "./public-transport-mini.js";
+import "./public-transport-mobility.js";
 import "./public-transport-card-3.js";

@@ -12,6 +12,14 @@
           "api_key": "Obligatoire pour Île-de-France Mobilités, TCL et CTS ; facultative pour STAR, où elle relève seulement le quota quotidien."
         }
       },
+      "kind": {
+        "title": "Que suivre ?",
+        "description": "Suivez les départs à un arrêt, ou les stations de vélos et les parcs relais seuls.",
+        "menu_options": {
+          "search": "Départs à un arrêt",
+          "mobility": "Stations de vélos et P+R"
+        }
+      },
       "network_search": {
         "title": "Trouver votre réseau",
         "description": "Tapez une ville ou un nom de réseau. Seuls les réseaux de transport.data.gouv.fr qui publient du temps réel (GTFS-RT) sont proposés.",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Lignes"
         }
+      },
+      "mobility": {
+        "title": "Stations de vélos et P+R",
+        "description": "Choisissez les stations de vélos et les parcs relais {network} à suivre : chacun a un capteur (vélos, ou places libres) pour la carte vélos et P+R. Aucun arrêt n'est nécessaire.",
+        "data": {
+          "mobility": "Stations"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Aucun arrêt ne correspond à ce nom.",
       "no_line_selected": "Choisissez au moins une ligne.",
       "api_key_required": "Ce réseau demande une clé d'API.",
-      "no_network_found": "Aucun réseau avec du temps réel ne correspond à ce nom."
+      "no_network_found": "Aucun réseau avec du temps réel ne correspond à ce nom.",
+      "no_station_selected": "Choisissez au moins une station."
     },
     "abort": {
       "already_configured": "Cet arrêt est déjà suivi.",
       "no_line": "Le réseau n'indique aucune ligne pour cet arrêt.",
-      "cannot_connect": "Les données du réseau sont injoignables. Réessayez plus tard."
+      "cannot_connect": "Les données du réseau sont injoignables. Réessayez plus tard.",
+      "no_station": "Le réseau ne publie aucune station de vélos ni parc relais.",
+      "mobility_configured": "Les stations de ce réseau sont déjà suivies : ajoutez-en ou retirez-en dans les options de cette entrée."
     }
   },
   "options": {
@@ -82,10 +100,26 @@
           "api_key": "Laissez vide pour utiliser l'API open data sans clé (vider le champ retire la clé).",
           "mobility": "Suivis avec l’arrêt : vélos et places libres, places de parking libres. Les plus proches d’abord ; chacun a un capteur et s’affiche sur la carte."
         }
+      },
+      "stations": {
+        "title": "Stations de vélos et P+R",
+        "data": {
+          "mobility": "Stations",
+          "scan_interval": "Intervalle de mise à jour"
+        },
+        "data_description": {
+          "mobility": "Chaque station suivie a un capteur : vélos et bornes libres, ou places libres."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Choisissez au moins une ligne."
+      "no_line_selected": "Choisissez au moins une ligne.",
+      "no_station_selected": "Choisissez au moins une station."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "Vélos et P+R {network}"
     }
   },
   "entity": {

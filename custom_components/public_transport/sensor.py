@@ -9,7 +9,7 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, Sen
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import entry_stop
+from . import entry_stop, is_mobility_entry
 from .const import CONF_MAX_DEPARTURES, CONF_MOBILITY, CONF_MOBILITY_NAMES, DEFAULT_MAX_DEPARTURES
 from .coordinator import PublicTransportConfigEntry
 from .entity import PublicTransportEntity
@@ -19,6 +19,10 @@ from .providers import Stop
 async def async_setup_entry(
     hass: HomeAssistant, entry: PublicTransportConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
+    if is_mobility_entry(entry):
+        # Stations alone: one sensor each, on the entry's own device.
+        async_add_entities([MobilitySensor(entry, None, key) for key in entry.options.get(CONF_MOBILITY, [])])
+        return
     stop = entry_stop(entry)
     entities: list[SensorEntity] = [StopSensor(entry, stop)]
     entities += [LineSensor(entry, stop, line_id) for line_id in entry.options.get("lines", [])]
@@ -113,11 +117,12 @@ class LineSensor(PublicTransportEntity, SensorEntity):
 
 
 class MobilitySensor(PublicTransportEntity, SensorEntity):
-    """Bikes available at a bike-share station, or free spaces at a park-and-ride, followed with the stop."""
+    """Bikes available at a bike-share station, or free spaces at a park-and-ride, followed with the stop or alone
+    (the bikes and P+R card reads them)."""
 
     _attr_state_class = SensorStateClass.MEASUREMENT
 
-    def __init__(self, entry: PublicTransportConfigEntry, stop: Stop, key: str) -> None:
+    def __init__(self, entry: PublicTransportConfigEntry, stop: Stop | None, key: str) -> None:
         kind = key.split(":", 1)[0]
         super().__init__(entry, stop, "bike_station" if kind == "bike" else "park_ride")
         self.key = key
@@ -141,4 +146,8 @@ class MobilitySensor(PublicTransportEntity, SensorEntity):
             return None
         data = station.as_dict()
         data.pop("available", None)
+        # The card's header (the network and its logo) and its refresh button (the entry).
+        data["config_entry_id"] = self.entry.entry_id
+        data["network"] = self.coordinator.provider.network_name
+        data["logo"] = self.coordinator.logo
         return data

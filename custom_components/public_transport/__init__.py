@@ -23,6 +23,7 @@ from homeassistant.helpers.typing import ConfigType
 from .const import (
     ATTR_CONFIG_ENTRY_ID,
     CARD_FILENAME,
+    CONF_KIND,
     CONF_MOBILITY,
     CONF_MODE,
     CONF_NETWORK,
@@ -34,6 +35,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     FRONTEND_URL,
+    KIND_MOBILITY,
     LOGOS_DIR,
     SERVICE_REFRESH,
 )
@@ -48,6 +50,11 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 # Entry ids set up during Home Assistant's start (hass.data key).
 STARTING_STOPS = f"{DOMAIN}_starting"
 REFRESH_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string})
+
+
+def is_mobility_entry(entry: PublicTransportConfigEntry) -> bool:
+    """An entry of bike-share stations and park-and-rides alone, with no stop."""
+    return entry.data.get(CONF_KIND) == KIND_MOBILITY
 
 
 def entry_stop(entry: PublicTransportConfigEntry) -> Stop:
@@ -204,13 +211,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: PublicTransportConfigEnt
         # A key changed or removed in the options of one stop applies to the whole network.
         coordinator.provider.api_key = api_key
 
-    stop = entry_stop(entry)
-    coordinator.add_stop(
-        entry.entry_id,
-        stop,
-        int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)),
-        list(entry.options.get(CONF_MOBILITY, [])),
-    )
+    interval = int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
+    mobility = list(entry.options.get(CONF_MOBILITY, []))
+    if is_mobility_entry(entry):
+        coordinator.add_mobility(entry.entry_id, interval, mobility)
+    else:
+        coordinator.add_stop(entry.entry_id, entry_stop(entry), interval, mobility)
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # The first entry of a network, or a stop the last update did not ask for: fetch it in the background, once
@@ -236,7 +242,7 @@ def _starting_stops(hass: HomeAssistant, entry: PublicTransportConfigEntry, key:
     if hass.is_running:
         return False
     starting: set[str] = hass.data.get(STARTING_STOPS, set())
-    joined = hass.data.get(DOMAIN, {})[key].stops
+    joined = hass.data.get(DOMAIN, {})[key].entries
     return any(
         other.entry_id in starting
         and other.entry_id != entry.entry_id

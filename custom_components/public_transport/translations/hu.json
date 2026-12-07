@@ -12,6 +12,14 @@
           "api_key": "Kötelező az Île-de-France Mobilités, a TCL és a CTS esetén; a STAR-nál nem kötelező, ott csak a napi kvótát emeli."
         }
       },
+      "kind": {
+        "title": "Mit kövessen",
+        "description": "Kövesse a megálló indulásait, vagy csak a közbringaállomásokat és a P+R parkolókat.",
+        "menu_options": {
+          "search": "Indulások egy megállóból",
+          "mobility": "Bringaállomások és P+R"
+        }
+      },
       "network_search": {
         "title": "Hálózat keresése",
         "description": "Írjon be egy várost vagy hálózatnevet. Csak a transport.data.gouv.fr valós idejű adatokat (GTFS-RT) közzétevő hálózatai jelennek meg.",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Vonalak"
         }
+      },
+      "mobility": {
+        "title": "Bringaállomások és P+R",
+        "description": "Válassza ki a követendő {network} bringaállomásokat és P+R parkolókat: mindegyik érzékelőt kap (kerékpárok vagy szabad helyek) a kerékpár- és P+R-kártyához. Megálló nem szükséges.",
+        "data": {
+          "mobility": "Állomások"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Egy megálló sem felel meg ennek a névnek.",
       "no_line_selected": "Válasszon legalább egy vonalat.",
       "api_key_required": "Ehhez a hálózathoz API-kulcs szükséges.",
-      "no_network_found": "Egyetlen valós idejű adatokkal rendelkező hálózat sem felel meg ennek a névnek."
+      "no_network_found": "Egyetlen valós idejű adatokkal rendelkező hálózat sem felel meg ennek a névnek.",
+      "no_station_selected": "Válasszon legalább egy állomást."
     },
     "abort": {
       "already_configured": "Ezt a megállót már követi.",
       "no_line": "A hálózat nem ad meg vonalat ehhez a megállóhoz.",
-      "cannot_connect": "A hálózat adatai nem érhetők el. Próbálja újra később."
+      "cannot_connect": "A hálózat adatai nem érhetők el. Próbálja újra később.",
+      "no_station": "A hálózat nem tesz közzé bringaállomást vagy P+R parkolót.",
+      "mobility_configured": "A hálózat állomásait már követi: adja hozzá vagy távolítsa el őket a bejegyzés beállításaiban."
     }
   },
   "options": {
@@ -82,10 +100,26 @@
           "api_key": "Hagyja üresen a nyílt adatos API kulcs nélküli használatához (a kiürített mező törli a kulcsot).",
           "mobility": "A megállóval együtt követve: kerékpárok és szabad dokkolók, szabad helyek. A legközelebbiek elöl; mindegyik saját érzékelőt kap és megjelenik a kártyán."
         }
+      },
+      "stations": {
+        "title": "Bringaállomások és P+R",
+        "data": {
+          "mobility": "Állomások",
+          "scan_interval": "Frissítési időköz"
+        },
+        "data_description": {
+          "mobility": "Minden követett állomás érzékelőt kap: kerékpárok és szabad dokkolók, vagy szabad helyek."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Válasszon legalább egy vonalat."
+      "no_line_selected": "Válasszon legalább egy vonalat.",
+      "no_station_selected": "Válasszon legalább egy állomást."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "{network} kerékpárok és P+R"
     }
   },
   "entity": {

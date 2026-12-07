@@ -12,6 +12,14 @@
           "api_key": "Povinný pro Île-de-France Mobilités, TCL a CTS; volitelný pro STAR, kde jen zvyšuje denní kvótu."
         }
       },
+      "kind": {
+        "title": "Co sledovat",
+        "description": "Sledujte odjezdy ze zastávky, nebo jen stanice sdílených kol a parkoviště P+R.",
+        "menu_options": {
+          "search": "Odjezdy ze zastávky",
+          "mobility": "Stanice kol a P+R"
+        }
+      },
       "network_search": {
         "title": "Najděte svou síť",
         "description": "Napište město nebo název sítě. Zobrazují se jen sítě z transport.data.gouv.fr s daty v reálném čase (GTFS-RT).",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Linky"
         }
+      },
+      "mobility": {
+        "title": "Stanice kol a P+R",
+        "description": "Vyberte stanice kol a parkoviště P+R sítě {network}: každá dostane senzor (kola nebo volná místa) pro kartu kol a P+R. Zastávka není potřeba.",
+        "data": {
+          "mobility": "Stanice"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Tomuto názvu neodpovídá žádná zastávka.",
       "no_line_selected": "Vyberte alespoň jednu linku.",
       "api_key_required": "Tato síť vyžaduje klíč API.",
-      "no_network_found": "Žádná síť s daty v reálném čase neodpovídá tomuto názvu."
+      "no_network_found": "Žádná síť s daty v reálném čase neodpovídá tomuto názvu.",
+      "no_station_selected": "Vyberte alespoň jednu stanici."
     },
     "abort": {
       "already_configured": "Tato zastávka je již sledována.",
       "no_line": "Síť pro tuto zastávku neuvádí žádnou linku.",
-      "cannot_connect": "Data sítě nejsou dostupná. Zkuste to později."
+      "cannot_connect": "Data sítě nejsou dostupná. Zkuste to později.",
+      "no_station": "Síť nezveřejňuje žádnou stanici kol ani parkoviště P+R.",
+      "mobility_configured": "Stanice této sítě se už sledují: přidejte je nebo odeberte v možnostech této položky."
     }
   },
   "options": {
@@ -82,10 +100,26 @@
           "api_key": "Ponechte prázdné pro použití API otevřených dat bez klíče (vyprázdněné pole klíč odstraní).",
           "mobility": "Sledované se zastávkou: kola a volné stojany, volná místa. Nejbližší nejdříve; každé má senzor a zobrazí se na kartě."
         }
+      },
+      "stations": {
+        "title": "Stanice kol a P+R",
+        "data": {
+          "mobility": "Stanice",
+          "scan_interval": "Interval aktualizace"
+        },
+        "data_description": {
+          "mobility": "Každá sledovaná stanice má senzor: kola a volné stojany, nebo volná místa."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Vyberte alespoň jednu linku."
+      "no_line_selected": "Vyberte alespoň jednu linku.",
+      "no_station_selected": "Vyberte alespoň jednu stanici."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "Kola a P+R {network}"
     }
   },
   "entity": {

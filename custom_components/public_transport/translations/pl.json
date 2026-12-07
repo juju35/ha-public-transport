@@ -12,6 +12,14 @@
           "api_key": "Wymagany dla Île-de-France Mobilités, TCL i CTS; opcjonalny dla STAR, gdzie tylko zwiększa dzienny limit."
         }
       },
+      "kind": {
+        "title": "Co śledzić",
+        "description": "Śledź odjazdy z przystanku albo same stacje rowerów miejskich i parkingi P+R.",
+        "menu_options": {
+          "search": "Odjazdy z przystanku",
+          "mobility": "Stacje rowerowe i P+R"
+        }
+      },
       "network_search": {
         "title": "Znajdź swoją sieć",
         "description": "Wpisz miasto lub nazwę sieci. Wyświetlane są tylko sieci z transport.data.gouv.fr publikujące dane w czasie rzeczywistym (GTFS-RT).",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Linie"
         }
+      },
+      "mobility": {
+        "title": "Stacje rowerowe i P+R",
+        "description": "Wybierz stacje rowerowe i parkingi P+R sieci {network}: każda dostaje czujnik (rowery lub wolne miejsca) dla karty rowerów i P+R. Przystanek nie jest potrzebny.",
+        "data": {
+          "mobility": "Stacje"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Żaden przystanek nie pasuje do tej nazwy.",
       "no_line_selected": "Wybierz co najmniej jedną linię.",
       "api_key_required": "Ta sieć wymaga klucza API.",
-      "no_network_found": "Żadna sieć z danymi w czasie rzeczywistym nie pasuje do tej nazwy."
+      "no_network_found": "Żadna sieć z danymi w czasie rzeczywistym nie pasuje do tej nazwy.",
+      "no_station_selected": "Wybierz co najmniej jedną stację."
     },
     "abort": {
       "already_configured": "Ten przystanek jest już śledzony.",
       "no_line": "Sieć nie podaje żadnej linii dla tego przystanku.",
-      "cannot_connect": "Dane sieci są niedostępne. Spróbuj ponownie później."
+      "cannot_connect": "Dane sieci są niedostępne. Spróbuj ponownie później.",
+      "no_station": "Sieć nie publikuje żadnej stacji rowerowej ani parkingu P+R.",
+      "mobility_configured": "Stacje tej sieci są już śledzone: dodaj je lub usuń w opcjach tego wpisu."
     }
   },
   "options": {
@@ -82,10 +100,26 @@
           "api_key": "Pozostaw puste, aby używać API otwartych danych bez klucza (wyczyszczenie pola usuwa klucz).",
           "mobility": "Śledzone z przystankiem: rowery i wolne stojaki, wolne miejsca. Najbliższe najpierw; każde ma czujnik i pojawia się na karcie."
         }
+      },
+      "stations": {
+        "title": "Stacje rowerowe i P+R",
+        "data": {
+          "mobility": "Stacje",
+          "scan_interval": "Interwał aktualizacji"
+        },
+        "data_description": {
+          "mobility": "Każda śledzona stacja ma czujnik: rowery i wolne stojaki albo wolne miejsca."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Wybierz co najmniej jedną linię."
+      "no_line_selected": "Wybierz co najmniej jedną linię.",
+      "no_station_selected": "Wybierz co najmniej jedną stację."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "Rowery i P+R {network}"
     }
   },
   "entity": {

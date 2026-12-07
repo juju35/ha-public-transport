@@ -12,6 +12,14 @@
           "api_key": "Needed by Île-de-France Mobilités, TCL and CTS; optional for STAR, where it only raises the daily quota."
         }
       },
+      "kind": {
+        "title": "What to follow",
+        "description": "Follow the departures at a stop, or bike-share stations and park-and-rides on their own.",
+        "menu_options": {
+          "search": "Departures at a stop",
+          "mobility": "Bike stations and P+R"
+        }
+      },
       "network_search": {
         "title": "Find your network",
         "description": "Type a city or a network name. Only the networks of transport.data.gouv.fr that publish real-time data (GTFS-RT) are listed.",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Lines"
         }
+      },
+      "mobility": {
+        "title": "Bike stations and P+R",
+        "description": "Choose the {network} bike-share stations and park-and-rides to follow: each one gets a sensor (bikes, or free spaces) for the bikes and P+R card. No stop is needed.",
+        "data": {
+          "mobility": "Stations"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "No stop matches this name.",
       "no_line_selected": "Choose at least one line.",
       "api_key_required": "This network needs an API key.",
-      "no_network_found": "No network with real-time data matches this name."
+      "no_network_found": "No network with real-time data matches this name.",
+      "no_station_selected": "Choose at least one station."
     },
     "abort": {
       "already_configured": "This stop is already followed.",
       "no_line": "The network lists no line for this stop.",
-      "cannot_connect": "The network's data cannot be reached. Try again later."
+      "cannot_connect": "The network's data cannot be reached. Try again later.",
+      "no_station": "The network lists no bike station or park-and-ride.",
+      "mobility_configured": "The stations of this network are already followed: add or remove them in the options of that entry."
     }
   },
   "options": {
@@ -82,10 +100,26 @@
           "api_key": "Leave empty to use the open data API without a key (an emptied field removes the key).",
           "mobility": "Followed with the stop: bikes and free docks, free spaces. Nearest first; each one gets a sensor and shows on the card."
         }
+      },
+      "stations": {
+        "title": "Bike stations and P+R",
+        "data": {
+          "mobility": "Stations",
+          "scan_interval": "Update interval"
+        },
+        "data_description": {
+          "mobility": "Each station followed gets a sensor: bikes and free docks, or free spaces."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Choose at least one line."
+      "no_line_selected": "Choose at least one line.",
+      "no_station_selected": "Choose at least one station."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "{network} bikes and P+R"
     }
   },
   "entity": {

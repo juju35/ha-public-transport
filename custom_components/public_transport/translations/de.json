@@ -12,6 +12,14 @@
           "api_key": "Erforderlich für Île-de-France Mobilités, TCL und CTS; optional für STAR, wo er nur das Tageskontingent erhöht."
         }
       },
+      "kind": {
+        "title": "Was verfolgen?",
+        "description": "Verfolgen Sie die Abfahrten an einer Haltestelle oder nur Fahrradverleihstationen und P+R-Parkplätze.",
+        "menu_options": {
+          "search": "Abfahrten an einer Haltestelle",
+          "mobility": "Fahrradstationen und P+R"
+        }
+      },
       "network_search": {
         "title": "Netz suchen",
         "description": "Geben Sie eine Stadt oder einen Netznamen ein. Nur Netze von transport.data.gouv.fr mit Echtzeitdaten (GTFS-RT) werden angezeigt.",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Linien"
         }
+      },
+      "mobility": {
+        "title": "Fahrradstationen und P+R",
+        "description": "Wählen Sie die {network}-Fahrradstationen und P+R-Parkplätze: Jede erhält einen Sensor (Fahrräder oder freie Plätze) für die Fahrrad- und P+R-Karte. Keine Haltestelle nötig.",
+        "data": {
+          "mobility": "Stationen"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Keine Haltestelle passt zu diesem Namen.",
       "no_line_selected": "Wählen Sie mindestens eine Linie.",
       "api_key_required": "Dieses Netz benötigt einen API-Schlüssel.",
-      "no_network_found": "Kein Netz mit Echtzeitdaten passt zu diesem Namen."
+      "no_network_found": "Kein Netz mit Echtzeitdaten passt zu diesem Namen.",
+      "no_station_selected": "Wählen Sie mindestens eine Station."
     },
     "abort": {
       "already_configured": "Diese Haltestelle wird bereits verfolgt.",
       "no_line": "Das Netz nennt keine Linie für diese Haltestelle.",
-      "cannot_connect": "Die Daten des Netzes sind nicht erreichbar. Versuchen Sie es später erneut."
+      "cannot_connect": "Die Daten des Netzes sind nicht erreichbar. Versuchen Sie es später erneut.",
+      "no_station": "Das Netz meldet keine Fahrradstation und keinen P+R-Parkplatz.",
+      "mobility_configured": "Die Stationen dieses Netzes werden bereits verfolgt: Fügen Sie sie in den Optionen dieses Eintrags hinzu oder entfernen Sie sie."
     }
   },
   "options": {
@@ -82,10 +100,26 @@
           "api_key": "Leer lassen, um die Open-Data-API ohne Schlüssel zu nutzen (ein geleertes Feld entfernt den Schlüssel).",
           "mobility": "Mit der Haltestelle verfolgt: Räder und freie Stellplätze, freie Parkplätze. Die nächsten zuerst; jede erhält einen Sensor und erscheint auf der Karte."
         }
+      },
+      "stations": {
+        "title": "Fahrradstationen und P+R",
+        "data": {
+          "mobility": "Stationen",
+          "scan_interval": "Aktualisierungsintervall"
+        },
+        "data_description": {
+          "mobility": "Jede verfolgte Station erhält einen Sensor: Fahrräder und freie Stellplätze oder freie Plätze."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Wählen Sie mindestens eine Linie."
+      "no_line_selected": "Wählen Sie mindestens eine Linie.",
+      "no_station_selected": "Wählen Sie mindestens eine Station."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "{network} Fahrräder und P+R"
     }
   },
   "entity": {

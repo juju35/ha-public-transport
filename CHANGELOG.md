@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0 - 2026-12-07
+
+### Features
+- **Bike stations and P+R on their own** (#51): on a network that publishes them (STAR), the setup asks what to follow — *Departures at a stop* or *Bike stations and P+R*. The second one follows bike-share stations and park-and-rides with no stop: one entry per network, a *STAR bikes and P+R* device with a sensor per station, and its options to change the stations and the update interval. Neither departures, lines nor alerts are requested for it; it shares the network's updates with its stops.
+- **Bikes and P+R card** (#51): `custom:public-transport-mobility-card` shows the stations without the departures — the bike station and the car park in the banner (as many bikes and cars as there are left), a status pill (*Available*, *n running low*, *n empty or full*), and one row per station with its gauge: bikes and free docks, or free spaces with those for the disabled, electric cars and car-pooling. It finds every station sensor by itself; a tap on a row opens the sensor. In the card picker, with its own visual editor; labels in the 22 languages.
+- Station sensors also carry `network`, `logo` and `config_entry_id`.
+
 ## 1.7.6 - 2026-11-27
 
 ### Fixes

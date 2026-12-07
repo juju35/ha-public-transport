@@ -12,6 +12,14 @@
           "api_key": "Obrigatória para Île-de-France Mobilités, TCL e CTS; opcional para a STAR, onde só aumenta a cota diária."
         }
       },
+      "kind": {
+        "title": "O que acompanhar",
+        "description": "Acompanhe as partidas em uma parada, ou apenas as estações de bicicletas compartilhadas e os estacionamentos P+R.",
+        "menu_options": {
+          "search": "Partidas em uma parada",
+          "mobility": "Estações de bicicletas e P+R"
+        }
+      },
       "network_search": {
         "title": "Encontrar sua rede",
         "description": "Digite uma cidade ou o nome de uma rede. Só aparecem as redes de transport.data.gouv.fr que publicam tempo real (GTFS-RT).",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Linhas"
         }
+      },
+      "mobility": {
+        "title": "Estações de bicicletas e P+R",
+        "description": "Escolha as estações de bicicletas e os estacionamentos P+R da {network}: cada um tem um sensor (bicicletas ou vagas livres) para o cartão de bicicletas e P+R. Nenhuma parada é necessária.",
+        "data": {
+          "mobility": "Estações"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Nenhuma paragem corresponde a este nome.",
       "no_line_selected": "Escolha pelo menos uma linha.",
       "api_key_required": "Esta rede precisa de uma chave de API.",
-      "no_network_found": "Nenhuma rede com tempo real corresponde a este nome."
+      "no_network_found": "Nenhuma rede com tempo real corresponde a este nome.",
+      "no_station_selected": "Escolha pelo menos uma estação."
     },
     "abort": {
       "already_configured": "Esta paragem já é seguida.",
       "no_line": "A rede não indica nenhuma linha para esta paragem.",
-      "cannot_connect": "Os dados da rede não estão acessíveis. Tente mais tarde."
+      "cannot_connect": "Os dados da rede não estão acessíveis. Tente mais tarde.",
+      "no_station": "A rede não publica nenhuma estação de bicicletas nem estacionamento P+R.",
+      "mobility_configured": "As estações desta rede já são acompanhadas: adicione ou remova nas opções dessa entrada."
     }
   },
   "options": {
@@ -82,10 +100,26 @@
           "api_key": "Deixe vazio para usar a API de dados abertos sem chave (esvaziar o campo remove a chave).",
           "mobility": "Seguidos com a paragem: bicicletas e docas livres, lugares livres. Os mais próximos primeiro; cada um tem um sensor e aparece no cartão."
         }
+      },
+      "stations": {
+        "title": "Estações de bicicletas e P+R",
+        "data": {
+          "mobility": "Estações",
+          "scan_interval": "Intervalo de atualização"
+        },
+        "data_description": {
+          "mobility": "Cada estação acompanhada tem um sensor: bicicletas e docas livres, ou vagas livres."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Escolha pelo menos uma linha."
+      "no_line_selected": "Escolha pelo menos uma linha.",
+      "no_station_selected": "Escolha pelo menos uma estação."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "Bicicletas e P+R {network}"
     }
   },
   "entity": {

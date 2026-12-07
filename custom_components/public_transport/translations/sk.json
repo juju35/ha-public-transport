@@ -12,6 +12,14 @@
           "api_key": "Povinný pre Île-de-France Mobilités, TCL a CTS; voliteľný pre STAR, kde len zvyšuje dennú kvótu."
         }
       },
+      "kind": {
+        "title": "Čo sledovať",
+        "description": "Sledujte odchody zo zastávky alebo len stanice zdieľaných bicyklov a parkoviská P+R.",
+        "menu_options": {
+          "search": "Odchody zo zastávky",
+          "mobility": "Stanice bicyklov a P+R"
+        }
+      },
       "network_search": {
         "title": "Nájdite svoju sieť",
         "description": "Napíšte mesto alebo názov siete. Zobrazujú sa len siete z transport.data.gouv.fr s údajmi v reálnom čase (GTFS-RT).",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Linky"
         }
+      },
+      "mobility": {
+        "title": "Stanice bicyklov a P+R",
+        "description": "Vyberte stanice bicyklov a parkoviská P+R siete {network}: každá dostane senzor (bicykle alebo voľné miesta) pre kartu bicyklov a P+R. Zastávka nie je potrebná.",
+        "data": {
+          "mobility": "Stanice"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Tomuto názvu nezodpovedá žiadna zastávka.",
       "no_line_selected": "Vyberte aspoň jednu linku.",
       "api_key_required": "Táto sieť vyžaduje kľúč API.",
-      "no_network_found": "Žiadna sieť s údajmi v reálnom čase nezodpovedá tomuto názvu."
+      "no_network_found": "Žiadna sieť s údajmi v reálnom čase nezodpovedá tomuto názvu.",
+      "no_station_selected": "Vyberte aspoň jednu stanicu."
     },
     "abort": {
       "already_configured": "Táto zastávka sa už sleduje.",
       "no_line": "Sieť pre túto zastávku neuvádza žiadnu linku.",
-      "cannot_connect": "Údaje siete nie sú dostupné. Skúste to neskôr."
+      "cannot_connect": "Údaje siete nie sú dostupné. Skúste to neskôr.",
+      "no_station": "Sieť nezverejňuje žiadnu stanicu bicyklov ani parkovisko P+R.",
+      "mobility_configured": "Stanice tejto siete sa už sledujú: pridajte ich alebo odoberte v možnostiach tejto položky."
     }
   },
   "options": {
@@ -82,10 +100,26 @@
           "api_key": "Nechajte prázdne na použitie API otvorených dát bez kľúča (vyprázdnené pole kľúč odstráni).",
           "mobility": "Sledované so zastávkou: bicykle a voľné stojany, voľné miesta. Najbližšie najprv; každé má senzor a zobrazí sa na karte."
         }
+      },
+      "stations": {
+        "title": "Stanice bicyklov a P+R",
+        "data": {
+          "mobility": "Stanice",
+          "scan_interval": "Interval aktualizácie"
+        },
+        "data_description": {
+          "mobility": "Každá sledovaná stanica má senzor: bicykle a voľné stojany, alebo voľné miesta."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Vyberte aspoň jednu linku."
+      "no_line_selected": "Vyberte aspoň jednu linku.",
+      "no_station_selected": "Vyberte aspoň jednu stanicu."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "Bicykle a P+R {network}"
     }
   },
   "entity": {
