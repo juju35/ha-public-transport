@@ -458,6 +458,36 @@ NEARBY = [
 STATES["sensor.star_nearby_next_departure"] = stop("sensor.star_nearby_next_departure", "République", "bus", BUS[:4])
 STATES["sensor.star_nearby_next_departure"]["attributes"]["nearby"] = NEARBY
 
+
+def station(entity_id, kind, name, available, capacity, *, docks=None, spaces=None):
+    """A bike station or park-and-ride sensor, followed on its own (the bikes and P+R card)."""
+    attributes = {
+        "id": f"{kind}:{entity_id}",
+        "kind": kind,
+        "name": name,
+        "capacity": capacity,
+        "docks": docks,
+        "open": True,
+        "config_entry_id": "mobility",
+        "network": "STAR",
+        "logo": logo("star.svg"),
+        "friendly_name": name,
+    }
+    if spaces:
+        attributes["spaces"] = spaces
+    return {"entity_id": entity_id, "state": str(available), "attributes": attributes}
+
+
+MOBILITY = {
+    "sensor.star_bikes_republique": station("sensor.star_bikes_republique", "bike", "République", 13, 20, docks=7),
+    "sensor.star_bikes_gares": station("sensor.star_bikes_gares", "bike", "Gares", 2, 20, docks=18),
+    "sensor.star_spaces_poterie": station(
+        "sensor.star_spaces_poterie", "park", "Poterie", 212, 450, spaces={"pmr": 8, "ev": 4, "carpool": 10}
+    ),
+    "sensor.star_spaces_freville": station("sensor.star_spaces_freville", "park", "Henri Fréville", 0, 384),
+}
+STATES.update(MOBILITY)
+
 for _key, _net in NETWORKS.items():
     STATES[f"sensor.{_key}_next_departure"] = stop(
         f"sensor.{_key}_next_departure",
@@ -510,6 +540,33 @@ SHOTS = [
         "theme": "dark",
         "config": {"entities": ["sensor.star_nearby_next_departure"], "max_departures": 3},
         "nearby": "park:HFR",
+    },
+    # Bike stations and park-and-rides on their own (the bikes and P+R card): a gauge per station, one P+R full.
+    {
+        "file": "mobility-card",
+        "theme": "light",
+        "element": "public-transport-mobility-card",
+        "config": {
+            "entities": [
+                "sensor.star_bikes_republique",
+                "sensor.star_bikes_gares",
+                "sensor.star_spaces_poterie",
+                "sensor.star_spaces_freville",
+            ]
+        },
+    },
+    {
+        "file": "mobility-card-dark",
+        "theme": "dark",
+        "element": "public-transport-mobility-card",
+        "config": {
+            "entities": [
+                "sensor.star_bikes_republique",
+                "sensor.star_bikes_gares",
+                "sensor.star_spaces_poterie",
+                "sensor.star_spaces_freville",
+            ]
+        },
     },
     # The mini card: the banner tells the next departure of all its stops, then its approach bar.
     {

@@ -12,6 +12,14 @@
           "api_key": "Verplicht voor Île-de-France Mobilités, TCL en CTS; optioneel voor STAR, waar hij alleen het dagquotum verhoogt."
         }
       },
+      "kind": {
+        "title": "Wat volgen",
+        "description": "Volg de vertrekken bij een halte, of alleen deelfietsstations en P+R-terreinen.",
+        "menu_options": {
+          "search": "Vertrekken bij een halte",
+          "mobility": "Fietsstations en P+R"
+        }
+      },
       "network_search": {
         "title": "Je net zoeken",
         "description": "Typ een stad of de naam van een net. Alleen netten van transport.data.gouv.fr met realtime gegevens (GTFS-RT) worden getoond.",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Lijnen"
         }
+      },
+      "mobility": {
+        "title": "Fietsstations en P+R",
+        "description": "Kies de fietsstations en P+R-terreinen van {network}: elk krijgt een sensor (fietsen of vrije plaatsen) voor de fiets- en P+R-kaart. Er is geen halte nodig.",
+        "data": {
+          "mobility": "Stations"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Geen halte komt overeen met deze naam.",
       "no_line_selected": "Kies ten minste één lijn.",
       "api_key_required": "Dit net heeft een API-sleutel nodig.",
-      "no_network_found": "Geen net met realtime gegevens komt overeen met deze naam."
+      "no_network_found": "Geen net met realtime gegevens komt overeen met deze naam.",
+      "no_station_selected": "Kies minstens één station."
     },
     "abort": {
       "already_configured": "Deze halte wordt al gevolgd.",
       "no_line": "Het netwerk vermeldt geen lijn voor deze halte.",
-      "cannot_connect": "De gegevens van het net zijn niet bereikbaar. Probeer het later opnieuw."
+      "cannot_connect": "De gegevens van het net zijn niet bereikbaar. Probeer het later opnieuw.",
+      "no_station": "Het netwerk publiceert geen fietsstation of P+R-terrein.",
+      "mobility_configured": "De stations van dit netwerk worden al gevolgd: voeg ze toe of verwijder ze in de opties van die invoer."
     }
   },
   "options": {
@@ -82,10 +100,28 @@
           "api_key": "Laat leeg om de open-data-API zonder sleutel te gebruiken (een leeggemaakt veld verwijdert de sleutel).",
           "mobility": "Gevolgd met de halte: fietsen en vrije plaatsen, vrije parkeerplaatsen. Dichtstbijzijnde eerst; elk krijgt een sensor en staat op de kaart."
         }
+      },
+      "stations": {
+        "title": "Fietsstations en P+R",
+        "data": {
+          "mobility": "Stations",
+          "scan_interval": "Update-interval",
+          "api_key": "API-sleutel (optioneel)"
+        },
+        "data_description": {
+          "mobility": "Elk gevolgd station krijgt een sensor: fietsen en vrije docks, of vrije plaatsen.",
+          "api_key": "Laat leeg om de open-data-API zonder sleutel te gebruiken (een leeggemaakt veld verwijdert de sleutel)."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Kies ten minste één lijn."
+      "no_line_selected": "Kies ten minste één lijn.",
+      "no_station_selected": "Kies minstens één station."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "{network} fietsen en P+R"
     }
   },
   "entity": {
@@ -111,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "De vertrekken konden niet worden bijgewerkt: {error}"
+      "message": "De gegevens konden niet worden bijgewerkt: {error}"
     },
     "no_stop": {
-      "message": "Er is geen halte van Public Transport geladen."
+      "message": "Er is geen invoer van Public Transport geladen."
     }
   },
   "services": {

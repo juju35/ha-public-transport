@@ -12,6 +12,14 @@
           "api_key": "Obbligatoria per Île-de-France Mobilités, TCL e CTS; facoltativa per STAR, dove aumenta solo la quota giornaliera."
         }
       },
+      "kind": {
+        "title": "Cosa seguire",
+        "description": "Segui le partenze a una fermata, oppure solo le stazioni di bike sharing e i parcheggi scambiatori.",
+        "menu_options": {
+          "search": "Partenze a una fermata",
+          "mobility": "Stazioni bici e P+R"
+        }
+      },
       "network_search": {
         "title": "Trova la tua rete",
         "description": "Digita una città o il nome di una rete. Sono elencate solo le reti di transport.data.gouv.fr che pubblicano dati in tempo reale (GTFS-RT).",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Linee"
         }
+      },
+      "mobility": {
+        "title": "Stazioni bici e P+R",
+        "description": "Scegli le stazioni bici e i parcheggi P+R di {network} da seguire: ognuno ha un sensore (bici o posti liberi) per la scheda bici e P+R. Non serve alcuna fermata.",
+        "data": {
+          "mobility": "Stazioni"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Nessuna fermata corrisponde a questo nome.",
       "no_line_selected": "Scegli almeno una linea.",
       "api_key_required": "Questa rete richiede una chiave API.",
-      "no_network_found": "Nessuna rete con dati in tempo reale corrisponde a questo nome."
+      "no_network_found": "Nessuna rete con dati in tempo reale corrisponde a questo nome.",
+      "no_station_selected": "Scegli almeno una stazione."
     },
     "abort": {
       "already_configured": "Questa fermata è già seguita.",
       "no_line": "La rete non indica alcuna linea per questa fermata.",
-      "cannot_connect": "I dati della rete non sono raggiungibili. Riprova più tardi."
+      "cannot_connect": "I dati della rete non sono raggiungibili. Riprova più tardi.",
+      "no_station": "La rete non pubblica alcuna stazione bici né parcheggio P+R.",
+      "mobility_configured": "Le stazioni di questa rete sono già seguite: aggiungile o rimuovile nelle opzioni di quella voce."
     }
   },
   "options": {
@@ -82,10 +100,28 @@
           "api_key": "Lascia vuoto per usare l'API open data senza chiave (svuotare il campo rimuove la chiave).",
           "mobility": "Seguiti con la fermata: bici e stalli liberi, posti liberi. I più vicini per primi; ognuno ha un sensore e compare sulla scheda."
         }
+      },
+      "stations": {
+        "title": "Stazioni bici e P+R",
+        "data": {
+          "mobility": "Stazioni",
+          "scan_interval": "Intervallo di aggiornamento",
+          "api_key": "Chiave API (facoltativa)"
+        },
+        "data_description": {
+          "mobility": "Ogni stazione seguita ha un sensore: bici e stalli liberi, oppure posti liberi.",
+          "api_key": "Lascia vuoto per usare l'API open data senza chiave (svuotare il campo rimuove la chiave)."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Scegli almeno una linea."
+      "no_line_selected": "Scegli almeno una linea.",
+      "no_station_selected": "Scegli almeno una stazione."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "Bici e P+R {network}"
     }
   },
   "entity": {
@@ -111,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Impossibile aggiornare le partenze: {error}"
+      "message": "Impossibile aggiornare i dati: {error}"
     },
     "no_stop": {
-      "message": "Nessuna fermata di Public Transport è caricata."
+      "message": "Nessuna voce di Public Transport è caricata."
     }
   },
   "services": {

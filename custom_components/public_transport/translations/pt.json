@@ -12,6 +12,14 @@
           "api_key": "Obrigatória para Île-de-France Mobilités, TCL e CTS; opcional para a STAR, onde apenas aumenta a quota diária."
         }
       },
+      "kind": {
+        "title": "O que seguir",
+        "description": "Siga as partidas numa paragem, ou apenas as estações de bicicletas partilhadas e os parques de estacionamento P+R.",
+        "menu_options": {
+          "search": "Partidas numa paragem",
+          "mobility": "Estações de bicicletas e P+R"
+        }
+      },
       "network_search": {
         "title": "Encontrar a sua rede",
         "description": "Escreva uma cidade ou o nome de uma rede. Só são listadas as redes de transport.data.gouv.fr que publicam tempo real (GTFS-RT).",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Linhas"
         }
+      },
+      "mobility": {
+        "title": "Estações de bicicletas e P+R",
+        "description": "Escolha as estações de bicicletas e os parques P+R da {network} a seguir: cada um tem um sensor (bicicletas ou lugares livres) para o cartão de bicicletas e P+R. Não é preciso nenhuma paragem.",
+        "data": {
+          "mobility": "Estações"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Nenhuma paragem corresponde a este nome.",
       "no_line_selected": "Escolha pelo menos uma linha.",
       "api_key_required": "Esta rede precisa de uma chave de API.",
-      "no_network_found": "Nenhuma rede com tempo real corresponde a este nome."
+      "no_network_found": "Nenhuma rede com tempo real corresponde a este nome.",
+      "no_station_selected": "Escolha pelo menos uma estação."
     },
     "abort": {
       "already_configured": "Esta paragem já é seguida.",
       "no_line": "A rede não indica nenhuma linha para esta paragem.",
-      "cannot_connect": "Os dados da rede não estão acessíveis. Tente mais tarde."
+      "cannot_connect": "Os dados da rede não estão acessíveis. Tente mais tarde.",
+      "no_station": "A rede não publica nenhuma estação de bicicletas nem parque P+R.",
+      "mobility_configured": "As estações desta rede já são seguidas: adicione-as ou remova-as nas opções dessa entrada."
     }
   },
   "options": {
@@ -82,10 +100,28 @@
           "api_key": "Deixe vazio para usar a API de dados abertos sem chave (esvaziar o campo remove a chave).",
           "mobility": "Seguidos com a paragem: bicicletas e docas livres, lugares livres. Os mais próximos primeiro; cada um tem um sensor e aparece no cartão."
         }
+      },
+      "stations": {
+        "title": "Estações de bicicletas e P+R",
+        "data": {
+          "mobility": "Estações",
+          "scan_interval": "Intervalo de atualização",
+          "api_key": "Chave de API (opcional)"
+        },
+        "data_description": {
+          "mobility": "Cada estação seguida tem um sensor: bicicletas e docas livres, ou lugares livres.",
+          "api_key": "Deixe vazio para usar a API de dados abertos sem chave (esvaziar o campo remove a chave)."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Escolha pelo menos uma linha."
+      "no_line_selected": "Escolha pelo menos uma linha.",
+      "no_station_selected": "Escolha pelo menos uma estação."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "Bicicletas e P+R {network}"
     }
   },
   "entity": {
@@ -111,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Não foi possível atualizar as partidas: {error}"
+      "message": "Não foi possível atualizar os dados: {error}"
     },
     "no_stop": {
-      "message": "Nenhuma paragem de Public Transport está carregada."
+      "message": "Nenhuma entrada do Public Transport está carregada."
     }
   },
   "services": {

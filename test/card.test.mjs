@@ -16,10 +16,11 @@ const context = {
   setInterval: () => 1,
   clearInterval() {},
   console: { info() {}, log: console.log },
+  CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
 };
 vm.createContext(context);
 vm.runInContext(
-  `${source}\nthis.tp = { transportEsc, transportLang, transportLocale, transportMinutes, transportColor, transportFill, transportDepartures, TransportCard, TransportMiniCard, TransportI18n, transportEditorSchema, TRANSPORT_DEFAULTS, transportWatchOutside };`,
+  `${source}\nthis.tp = { TransportMobilityCard, transportStation, transportStationLevel, transportMobilitySceneSvg, transportMobilityEditorSchema, TRANSPORT_MOBILITY_DEFAULTS, transportEsc, transportLang, transportLocale, transportMinutes, transportColor, transportFill, transportDepartures, TransportCard, TransportMiniCard, TransportI18n, transportEditorSchema, TRANSPORT_DEFAULTS, transportWatchOutside };`,
   context,
 );
 const { transportEsc, transportLang, transportLocale, transportMinutes, transportColor, transportFill, transportDepartures, TransportCard, TransportMiniCard, TransportI18n, transportEditorSchema } = context.tp;
@@ -96,7 +97,7 @@ test('every card language has exactly the English keys, placeholders and no empt
 
 test('Serbian stays in one script', () => {
   for (const [key, value] of flat(TransportI18n.sr)) {
-    assert.doesNotMatch(value.replace(/Public Transport|entities|\{\w+\}/g, ''), /[A-Za-z]/, key);
+    assert.doesNotMatch(value.replace(/Public Transport|entities|P\+R|\{\w+\}/g, ''), /[A-Za-z]/, key);
   }
   for (const [key, value] of flat(TransportI18n['sr-Latn'])) assert.doesNotMatch(value, /[Ѐ-ӿ]/, key);
 });
@@ -380,11 +381,13 @@ test('styles: animations stop with prefers-reduced-motion, no filled button, the
   assert.doesNotMatch(css, /\.iconbtn[^{]*\{[^}]*background: var\(--tp-accent\)/);
 });
 
-test('both cards and the editor are registered for the card picker', () => {
+test('the cards and their editors are registered for the card picker', () => {
   assert.ok(defined['public-transport-card']);
   assert.ok(defined['public-transport-mini-card']);
   assert.ok(defined['public-transport-card-editor']);
-  assert.deepEqual(JSON.parse(JSON.stringify(context.window.customCards.map((c) => c.type))), ['public-transport-card', 'public-transport-mini-card']);
+  assert.ok(defined['public-transport-mobility-card']);
+  assert.ok(defined['public-transport-mobility-card-editor']);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.window.customCards.map((c) => c.type))), ['public-transport-card', 'public-transport-mini-card', 'public-transport-mobility-card']);
 });
 
 test('the network logo replaces the header icon when every stop shares it', () => {
@@ -647,4 +650,126 @@ test("the status pill is measured only once <ha-card> has drawn its content", as
   card._fitPill();
   assert.equal(asked.length, once * 2, "then measured right away, with no wait");
   delete context.getComputedStyle;
+});
+
+// ── Bikes and P+R card (issue #51) ──
+const { TransportMobilityCard, transportStation, transportStationLevel, transportMobilitySceneSvg, transportMobilityEditorSchema } = context.tp;
+const station = (state, attrs = {}) => ({ state: String(state), attributes: { network: 'STAR', logo: '/public_transport_static/logos/star.svg', config_entry_id: 'm1', open: true, ...attrs } });
+const mobilityStates = () => ({
+  'sensor.star_bikes_republique': station(13, { kind: 'bike', name: 'République', capacity: 20, docks: 7 }),
+  'sensor.star_bikes_gares': station(2, { kind: 'bike', name: 'Gares', capacity: 20, docks: 18 }),
+  'sensor.star_spaces_poterie': station(212, { kind: 'park', name: 'Poterie', capacity: 450, spaces: { pmr: 8, ev: 4, carpool: 10 } }),
+  'sensor.star_spaces_freville': station(0, { kind: 'park', name: 'Henri Fréville', capacity: 384 }),
+});
+function makeMobility(config = {}, states = mobilityStates(), lang = 'en') {
+  const card = Object.create(TransportMobilityCard.prototype);
+  card._config = { ...context.tp.TRANSPORT_DEFAULTS, ...context.tp.TRANSPORT_MOBILITY_DEFAULTS, entities: Object.keys(states), ...config };
+  card._open = {};
+  card._hass = { states, language: lang, locale: { language: lang }, entities: {}, callService: () => Promise.resolve() };
+  return card;
+}
+
+test('bikes and P+R: stations found from the registry, bike stations first', () => {
+  const states = mobilityStates();
+  const entities = {
+    'sensor.star_spaces_poterie': { platform: 'public_transport', translation_key: 'park_ride' },
+    'sensor.star_bikes_gares': { platform: 'public_transport', translation_key: 'bike_station' },
+    'sensor.central_next_departure': { platform: 'public_transport', translation_key: 'next_departure' },
+    'sensor.other': { platform: 'other', translation_key: 'bike_station' },
+    'sensor.star_bikes_republique': { platform: 'public_transport', translation_key: 'bike_station', hidden: true },
+  };
+  const found = TransportMobilityCard._findEntities({ states, entities });
+  assert.deepEqual(JSON.parse(JSON.stringify(found)), ['sensor.star_bikes_gares', 'sensor.star_spaces_poterie']);
+  const card = makeMobility();
+  assert.deepEqual(card._stops().map((m) => m.name).join('|'), 'République|Gares|Poterie|Henri Fréville');
+});
+
+test('bikes and P+R: levels of a station', () => {
+  const lvl = (state, attrs) => transportStationLevel(transportStation('sensor.x', station(state, attrs)));
+  assert.equal(lvl(13, { kind: 'bike' }), 'ok');
+  assert.equal(lvl(2, { kind: 'bike' }), 'warn');
+  assert.equal(lvl(0, { kind: 'bike' }), 'crit');
+  assert.equal(lvl(30, { kind: 'park', capacity: 400 }), 'warn');
+  assert.equal(lvl(0, { kind: 'park', capacity: 400 }), 'crit');
+  assert.equal(lvl(5, { kind: 'park', open: false }), 'idle');
+  assert.equal(lvl('unavailable', { kind: 'park' }), 'idle');
+  // The kind of an unavailable sensor (no attributes) comes from its translation key.
+  const hass = { entities: { 'sensor.y': { translation_key: 'park_ride' } } };
+  assert.equal(transportStation('sensor.y', { state: 'unavailable', attributes: {} }, hass).kind, 'park');
+});
+
+test('bikes and P+R: banner and rows', () => {
+  const card = makeMobility();
+  const t = card._t();
+  const stations = card._stops();
+  const banner = card._renderBanner(stations, t);
+  assert.match(banner, /st-disrupted/);
+  assert.match(banner, /<div class="name">Bikes and P\+R<\/div>/);
+  assert.match(banner, /Empty or full: 1/);
+  assert.match(banner, /Followed: 4 · STAR/);
+  assert.match(banner, /logos\/star\.svg/);
+  assert.match(banner, /class="psign"/);
+  const list = card._renderList(stations, t);
+  assert.match(list, /Bike stations[\s\S]*République[\s\S]*Park and ride[\s\S]*P\+R Poterie/);
+  assert.match(list, /<b>13<\/b><span>Free docks: 7<\/span>/);
+  assert.match(list, /<b>212<\/b><span>\/ 450<\/span>/);
+  assert.match(list, /Disabled 8 · Electric 4 · Car-pool 10/);
+  assert.match(list, /class="mrow park crit"[^>]*data-entity="sensor\.star_spaces_freville"/);
+  assert.match(list, /<b>Full<\/b>/);
+  // The stations not updated: the figures kept, the banner red, Offline.
+  const stale = makeMobility({}, { 'sensor.s': station(4, { kind: 'bike', name: 'S', stale: true }) });
+  const sb = stale._renderBanner(stale._stops(), t);
+  assert.match(sb, /st-disrupted/);
+  assert.match(sb, />Offline</);
+  // Only one kind: its own title; all well: Available, in green.
+  const bikes = makeMobility({ entities: ['sensor.star_bikes_republique'] });
+  const b = bikes._renderBanner(bikes._stops(), t);
+  assert.match(b, /Bike stations/);
+  assert.match(b, /st-ontime/);
+  assert.match(b, />Available</);
+  assert.doesNotMatch(b, /class="psign"/);
+  // The title option, French.
+  const fr = makeMobility({ title: 'Mes P+R' }, mobilityStates(), 'fr');
+  assert.match(fr._renderBanner(fr._stops(), fr._t()), /Mes P\+R/);
+  assert.match(fr._renderList(fr._stops(), fr._t()), /Parcs relais/);
+});
+
+test('bikes and P+R: the picture shows what is left', () => {
+  const count = (svg, cls) => (svg.match(new RegExp(`class="${cls}"`, 'g')) || []).length;
+  assert.equal(count(transportMobilitySceneSvg(3, null), 'bk'), 3);
+  assert.equal(count(transportMobilitySceneSvg(0, 2), 'bk'), 0);
+  assert.equal(count(transportMobilitySceneSvg(0, 2), 'car'), 2);
+  assert.equal(count(transportMobilitySceneSvg(null, 1), 'bstation'), 0);
+  assert.equal(TransportMobilityCard._shown([]), null);
+  const card = makeMobility();
+  const st = card._stops();
+  assert.equal(TransportMobilityCard._shown(st.filter((m) => m.kind === 'bike')), 2);
+  assert.equal(TransportMobilityCard._shown(st.filter((m) => m.kind === 'park')), 1);
+});
+
+test('bikes and P+R: a row opens the sensor, refresh asks for the entries shown', () => {
+  const card = makeMobility();
+  const events = [];
+  card.dispatchEvent = (e) => events.push(e);
+  card._render = () => {};
+  const row = { getAttribute: (k) => ({ 'data-action': 'more', 'data-entity': 'sensor.star_bikes_gares' })[k] };
+  assert.match(card._emptyText(card._t()), /No station found/);
+  card._onClick({ target: { closest: () => row }, composedPath: () => [] });
+  assert.equal(events[0].type, 'hass-more-info');
+  assert.equal(events[0].detail.entityId, 'sensor.star_bikes_gares');
+  const calls = [];
+  card._hass.callService = (...args) => { calls.push(args); return Promise.resolve(); };
+  card._t = () => TransportI18n.en;
+  card._refresh();
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [['public_transport', 'refresh', { config_entry_id: 'm1' }]]);
+});
+
+test('bikes and P+R: an editor of its own options', () => {
+  const names = transportMobilityEditorSchema(TransportI18n.en.editor).flatMap((f) => (f.schema ? f.schema.map((x) => x.name) : [f.name]));
+  assert.deepEqual(JSON.parse(JSON.stringify(names)), ['entities', 'title', 'show_title', 'show_scene', 'show_refresh', 'illustration_theme', 'language']);
+  const only = transportMobilityEditorSchema(TransportI18n.en.editor, ['sensor.a'])[0].selector.entity;
+  assert.deepEqual(JSON.parse(JSON.stringify(only.include_entities)), ['sensor.a']);
+  // No countdown to follow: no clock.
+  assert.equal(TransportMobilityCard.prototype._ticks(), false);
+  assert.equal(TransportCard.prototype._ticks(), true);
 });

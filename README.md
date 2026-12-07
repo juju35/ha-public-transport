@@ -69,12 +69,13 @@ Home Assistant integration for the **next departures at your public transport st
 - **Traffic alert** binary sensor per stop, on while an alert concerns one of its lines
 - **Real time or timetable**, for each departure: real-time times come with their delay to the timetable; timetable-only times are marked like the `*` of the stop displays
 - **Hundreds of networks**: a generic GTFS / GTFS-RT provider searches the national catalogue by city or network name, downloads the timetable once a day and corrects it with the real-time feed
-- **Bike stations and park-and-rides** around the stop (STAR): bikes and free docks, free spaces (with the disabled, electric and car-pool ones), a sensor each and an *Around the stop* strip on the card
+- **Bike stations and park-and-rides** (STAR): bikes and free docks, free spaces (with the disabled, electric and car-pool ones), a sensor each — followed with a stop (an *Around the stop* strip on the card) or on their own, with no stop
 - **Network logo** on the card's banner, when the integration ships one
 - **One request per network**: every stop of a network is updated at once, so following more stops costs no more of the open data quota
 - `public_transport.refresh` action to update now
 - `custom:public-transport-card` card, **shipped with the integration** and loaded automatically: an **illustrated banner** whose bus, metro or tram drives in when it is close (night picture with the dark theme, day picture with a light theme), the next departure with its **approach bar**, tabs per stop, the following departures with line badges in the official colors and a state pill (approaching, delay, real time or timetable), a countdown that ticks by itself, and collapsible traffic alerts
 - `custom:public-transport-mini-card` compact card: the banner tells the next departure of all its stops — line, destination, countdown, real time, delay and the timetable time struck through — with its approach bar and a button to open the full card
+- `custom:public-transport-mobility-card` bikes and P+R card, without the departures: the bike station and the car park in the banner, one row per station with its gauge — bikes and free docks, or free spaces
 - Diagnostics download with the API key redacted
 - English, French, German, Spanish, Serbian (Cyrillic and Latin), Italian, Dutch, Portuguese, Polish, Romanian, Danish, Swedish, Bulgarian, Russian, Ukrainian, Hungarian, Slovak, Czech, Slovenian, Latvian and Greek
 
@@ -372,6 +373,8 @@ Copy `custom_components/public_transport/` to `/config/custom_components/public_
 
 Add the integration again for each stop. Each stop is a device with its own sensors.
 
+**Bike stations and P+R alone** (STAR): after choosing the network, pick **Bike stations and P+R** instead of **Departures at a stop**, then tick the park-and-rides and bike-share stations to follow — no stop needed. One such entry per network, a device *STAR bikes and P+R* with a sensor per station, shown by the [bikes and P+R card](#bikes-and-pr-card). Its options (**Configure**) change the stations, the update interval and the API key.
+
 Options (**Configure** button):
 
 | Option | Default | Description |
@@ -393,6 +396,9 @@ For a stop named *République*:
 | `sensor.star_republique_bikes_at_sainte_anne` | Bikes available at a followed bike station | `docks` (free docks), `capacity`, `open`, `kind`, `name` |
 | `sensor.star_republique_free_spaces_at_henri_freville` | Free standard spaces at a followed park-and-ride | `capacity`, `open`, `spaces` (`pmr`, `ev`, `carpool` free), `kind`, `name` |
 | `binary_sensor.star_republique_traffic_alert` | `on` while an alert concerns a followed line | `level` (1 to 3), `alerts` |
+| `sensor.star_bikes_and_p_r_free_spaces_at_poterie` | Free spaces at a park-and-ride followed on its own (the same for bike stations: `sensor.star_bikes_and_p_r_bikes_at_…`) | the same as above |
+
+Every station sensor also carries `network`, `logo`, `config_entry_id` and `stale` (`true` while the last fetch of the stations failed: the figures are those of the fetch before), read by the bikes and P+R card.
 
 The timestamp states work as they are in automations and in the standard cards (`Next departure: in 4 minutes`):
 
@@ -424,6 +430,7 @@ Errors are translated in the Home Assistant language.
 |---|---|
 | `custom:public-transport-card` | Full card: illustrated banner, the next departure and its approach bar, tabs per stop, the following departures, traffic alerts |
 | `custom:public-transport-mini-card` | Compact card: the banner tells the next departure of all its stops, with its approach bar; the button at the top right opens the full card in place, a click outside folds it back |
+| `custom:public-transport-mobility-card` | [Bikes and P+R card](#bikes-and-pr-card): bike-share stations and park-and-rides without the departures, one row per station |
 
 ### Visual editor
 
@@ -473,6 +480,34 @@ language: en
 | `language` | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
 
 The mini card takes the same options; `max_departures` applies to its full view, `show_scene` and `illustration_theme` to both views.
+
+### Bikes and P+R card
+
+`custom:public-transport-mobility-card` shows the followed bike-share stations and park-and-rides on their own (STAR), whether they are followed with a stop or alone:
+
+- the banner: *Bikes and P+R* (or *Bike stations*, *Park and ride* when it shows one kind), the number of stations and the network's logo; at the right, the bike station and the P+R car park under the skyline, with as many bikes and cars as there are left at the first station of each kind
+- the status pill: *Available* (green), *Running low: n* (amber: under 3 bikes, under 10 % of the spaces), *Empty or full: n* (red: no bike, no space), *Closed*, or *Offline* (red when the last fetch failed and the figures are the previous ones, grey when no sensor reads)
+- one row per station, bike stations first: its round icon in the colour of its level, its name and a 6-segment gauge, the bikes with the free docks, or the free spaces out of the capacity with those for the disabled, electric cars and car-pooling (*Full* at 0); a tap opens the sensor
+
+```yaml
+type: custom:public-transport-mobility-card
+entities:   # optional: every station sensor of the integration
+  - sensor.star_bikes_and_p_r_free_spaces_at_poterie
+  - sensor.star_bikes_and_p_r_bikes_at_republique
+title: P+R
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `entities` | every station | Station sensors to show (bike stations first, then park-and-rides, each in this order); without it, every station sensor that is not hidden |
+| `title` | by the stations shown | Card title |
+| `show_title` | `true` | Show the title on the banner |
+| `show_scene` | `true` | Show the banner's picture and its road |
+| `illustration_theme` | `auto` | `auto`, `day` or `night`, as on the departures' card |
+| `show_refresh` | `true` | Show the refresh button |
+| `language` | Auto | Force the language, as on the departures' card |
+
+Every option is in the visual editor.
 
 ### Banner
 
@@ -536,6 +571,12 @@ A bus stop: the banner with the stop's figures and its scene, the next departure
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-public-transport/main/screenshots/card.png" alt="card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-public-transport/main/screenshots/card-dark.png" alt="card dark" width="400"> |
+
+Bike stations and park-and-rides on their own (the bikes and P+R card): a gauge per station, the P+R that is full in red.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-public-transport/main/screenshots/mobility-card.png" alt="bikes and P+R card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-public-transport/main/screenshots/mobility-card-dark.png" alt="bikes and P+R card dark" width="400"> |
 
 A delayed bus: the icon turns amber and the stop's display shows the delay.
 

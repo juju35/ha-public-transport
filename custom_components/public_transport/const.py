@@ -21,6 +21,9 @@ CONF_MAX_DEPARTURES: Final = "max_departures"
 # Bike-share stations and park-and-rides followed with the stop (keys "bike:<id>" / "park:<id>"), on networks that
 # publish them (Provider.has_mobility).
 CONF_MOBILITY: Final = "mobility"
+# An entry of bike-share stations and park-and-rides alone, with no stop (data `kind`): one per network.
+CONF_KIND: Final = "kind"
+KIND_MOBILITY: Final = "mobility"
 # Their names when they were chosen (sensor names, offline).
 CONF_MOBILITY_NAMES: Final = "mobility_names"
 # The options list the stations within this distance of the stop (metres), nearest first, and the followed ones.

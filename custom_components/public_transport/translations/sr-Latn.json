@@ -12,6 +12,14 @@
           "api_key": "Obavezan za Île-de-France Mobilités, TCL i CTS; neobavezan za STAR, gde samo povećava dnevnu kvotu."
         }
       },
+      "kind": {
+        "title": "Šta pratiti",
+        "description": "Pratite polaske sa stajališta, ili samo stanice javnih bicikala i parkinge P+R.",
+        "menu_options": {
+          "search": "Polasci sa stajališta",
+          "mobility": "Stanice bicikala i P+R"
+        }
+      },
       "network_search": {
         "title": "Pronađite svoju mrežu",
         "description": "Unesite grad ili naziv mreže. Prikazuju se samo mreže sa transport.data.gouv.fr koje objavljuju podatke u realnom vremenu (GTFS-RT).",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Linije"
         }
+      },
+      "mobility": {
+        "title": "Stanice bicikala i P+R",
+        "description": "Izaberite stanice bicikala i parkinge P+R mreže {network}: svaka dobija senzor (bicikli ili slobodna mesta) za karticu bicikala i P+R. Stajalište nije potrebno.",
+        "data": {
+          "mobility": "Stanice"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Nijedna stanica ne odgovara ovom nazivu.",
       "no_line_selected": "Izaberite bar jednu liniju.",
       "api_key_required": "Ova mreža traži API ključ.",
-      "no_network_found": "Nijedna mreža sa podacima u realnom vremenu ne odgovara ovom nazivu."
+      "no_network_found": "Nijedna mreža sa podacima u realnom vremenu ne odgovara ovom nazivu.",
+      "no_station_selected": "Izaberite bar jednu stanicu."
     },
     "abort": {
       "already_configured": "Ova stanica se već prati.",
       "no_line": "Mreža ne navodi nijednu liniju za ovu stanicu.",
-      "cannot_connect": "Podaci mreže nisu dostupni. Pokušajte ponovo kasnije."
+      "cannot_connect": "Podaci mreže nisu dostupni. Pokušajte ponovo kasnije.",
+      "no_station": "Mreža ne objavljuje nijednu stanicu bicikala ni parking P+R.",
+      "mobility_configured": "Stanice ove mreže se već prate: dodajte ih ili uklonite u opcijama tog unosa."
     }
   },
   "options": {
@@ -82,10 +100,28 @@
           "api_key": "Ostavite prazno da biste koristili API otvorenih podataka bez ključa (ispražnjeno polje uklanja ključ).",
           "mobility": "Praćeni sa stajalištem: bicikli i slobodna mesta, slobodna parking mesta. Najbliži prvo; svaki ima senzor i prikazuje se na kartici."
         }
+      },
+      "stations": {
+        "title": "Stanice bicikala i P+R",
+        "data": {
+          "mobility": "Stanice",
+          "scan_interval": "Interval ažuriranja",
+          "api_key": "API ključ (opciono)"
+        },
+        "data_description": {
+          "mobility": "Svaka praćena stanica ima senzor: bicikli i slobodna mesta za bicikle, ili slobodna parking mesta.",
+          "api_key": "Ostavite prazno da biste koristili API otvorenih podataka bez ključa (ispražnjeno polje uklanja ključ)."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Izaberite bar jednu liniju."
+      "no_line_selected": "Izaberite bar jednu liniju.",
+      "no_station_selected": "Izaberite bar jednu stanicu."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "Bicikli i P+R {network}"
     }
   },
   "entity": {
@@ -111,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Polasci nisu mogli da se ažuriraju: {error}"
+      "message": "Podaci nisu mogli da se ažuriraju: {error}"
     },
     "no_stop": {
-      "message": "Nijedna stanica Public Transport nije učitana."
+      "message": "Nijedan unos Public Transport nije učitan."
     }
   },
   "services": {

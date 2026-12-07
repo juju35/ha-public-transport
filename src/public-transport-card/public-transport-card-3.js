@@ -3,6 +3,7 @@ import { TRANSPORT_CARD_VERSION, pickerDefine } from "./card-picker.js";
 import { TRANSPORT_DEFAULTS, transportLang } from "./i18n-helpers.js";
 import { TransportCard } from "./public-transport-card-2.js";
 import { TransportMiniCard } from "./public-transport-mini.js";
+import { TRANSPORT_MOBILITY_DEFAULTS, TransportMobilityCard } from "./public-transport-mobility.js";
 import { TransportI18n } from "./i18n/transporti18n.js";
 
 export var TRANSPORT_LANGUAGES = [
@@ -43,7 +44,34 @@ export function transportEditorSchema(t) {
   ];
 }
 
+// The bikes and P+R card's options: its station sensors, the title and the banner.
+// The departures' editor without what only applies to departures (alerts, nearby strip, departures, time format).
+// The station sensors are offered alone (`stations`: their entity IDs, when Home Assistant is known).
+export function transportMobilityEditorSchema(t, stations) {
+  var keep = ['title', 'illustration_theme', 'language'];
+  var toggles = ['show_title', 'show_scene', 'show_refresh'];
+  var entity = { multiple: true, filter: { domain: 'sensor', integration: 'public_transport' } };
+  if (stations?.length) entity.include_entities = stations;
+  return transportEditorSchema(t).flatMap((f) => {
+    if (f.name === 'entities') return [{ name: 'entities', selector: { entity: entity } }];
+    if (f.type === 'grid') return [Object.assign({}, f, { schema: f.schema.filter((x) => toggles.includes(x.name)) })];
+    return keep.includes(f.name) ? [f] : [];
+  });
+}
+
 export class TransportCardEditor extends HTMLElement {
+  _schema(t) {
+    return transportEditorSchema(t);
+  }
+
+  _defaults() {
+    return TRANSPORT_DEFAULTS;
+  }
+
+  _label(t, name) {
+    return t[name] || name;
+  }
+
   setConfig(config) {
     this._config = Object.assign({}, config);
     this._render();
@@ -67,11 +95,11 @@ export class TransportCardEditor extends HTMLElement {
     if (lang !== this._lang) {
       this._lang = lang;
       var t = TransportI18n[lang].editor;
-      this._form.schema = transportEditorSchema(t);
-      this._form.computeLabel = (field) => t[field.name] || field.name;
+      this._form.schema = this._schema(t);
+      this._form.computeLabel = (field) => this._label(t, field.name);
     }
     this._form.hass = this._hass;
-    var data = Object.assign({}, TRANSPORT_DEFAULTS, this._config);
+    var data = Object.assign({}, this._defaults(), this._config);
     if (!data.entities && data.entity) data.entities = [data.entity];
     this._form.data = data;
   }
@@ -79,8 +107,9 @@ export class TransportCardEditor extends HTMLElement {
   _valueChanged(ev) {
     var value = Object.assign({}, ev.detail.value);
     // Keep the YAML short: drop options left at their default.
-    Object.keys(TRANSPORT_DEFAULTS).forEach((key) => {
-      if (value[key] === TRANSPORT_DEFAULTS[key]) delete value[key];
+    var defaults = this._defaults();
+    Object.keys(defaults).forEach((key) => {
+      if (value[key] === defaults[key]) delete value[key];
     });
     delete value.entity;
     ['title', 'language'].forEach((key) => {
@@ -92,8 +121,25 @@ export class TransportCardEditor extends HTMLElement {
   }
 }
 
+export class TransportMobilityEditor extends TransportCardEditor {
+  _schema(t) {
+    return transportMobilityEditorSchema(t, TransportMobilityCard._findEntities(this._hass));
+  }
+
+  _defaults() {
+    return TRANSPORT_MOBILITY_DEFAULTS;
+  }
+
+  _label(t, name) {
+    return name === 'entities' ? t.stations : super._label(t, name);
+  }
+}
+
 if (!customElements.get('public-transport-card-editor')) {
   pickerDefine('public-transport-card-editor', TransportCardEditor);
+}
+if (!customElements.get('public-transport-mobility-card-editor')) {
+  pickerDefine('public-transport-mobility-card-editor', TransportMobilityEditor);
 }
 
 export var transportDefined = false;
@@ -117,6 +163,18 @@ if (!customElements.get('public-transport-mini-card')) {
     type: 'public-transport-mini-card',
     name: 'Public transport mini',
     description: 'The next departure of your stops in an illustrated banner, with a button to show the full card.',
+    preview: true,
+    documentationURL: 'https://github.com/juju35/ha-public-transport',
+  });
+}
+if (!customElements.get('public-transport-mobility-card')) {
+  pickerDefine('public-transport-mobility-card', TransportMobilityCard);
+  transportDefined = true;
+  window.customCards = window.customCards || [];
+  window.customCards.push({
+    type: 'public-transport-mobility-card',
+    name: 'Public transport bikes and P+R',
+    description: 'Bike-share stations and park-and-rides on their own: bikes and free docks, free spaces, one gauge per station.',
     preview: true,
     documentationURL: 'https://github.com/juju35/ha-public-transport',
   });

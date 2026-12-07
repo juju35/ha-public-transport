@@ -12,6 +12,14 @@
           "api_key": "Krävs för Île-de-France Mobilités, TCL och CTS; valfri för STAR, där den bara höjer dagskvoten."
         }
       },
+      "kind": {
+        "title": "Vad ska följas",
+        "description": "Följ avgångarna vid en hållplats, eller bara lånecykelstationer och infartsparkeringar.",
+        "menu_options": {
+          "search": "Avgångar vid en hållplats",
+          "mobility": "Cykelstationer och P+R"
+        }
+      },
       "network_search": {
         "title": "Hitta ditt nät",
         "description": "Skriv en stad eller ett nätnamn. Endast nät från transport.data.gouv.fr med realtidsdata (GTFS-RT) visas.",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Linjer"
         }
+      },
+      "mobility": {
+        "title": "Cykelstationer och P+R",
+        "description": "Välj de {network}-cykelstationer och P+R-parkeringar som ska följas: var och en får en sensor (cyklar eller lediga platser) för cykel- och P+R-kortet. Ingen hållplats behövs.",
+        "data": {
+          "mobility": "Stationer"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Ingen hållplats matchar detta namn.",
       "no_line_selected": "Välj minst en linje.",
       "api_key_required": "Det här nätet kräver en API-nyckel.",
-      "no_network_found": "Inget nät med realtidsdata matchar det här namnet."
+      "no_network_found": "Inget nät med realtidsdata matchar det här namnet.",
+      "no_station_selected": "Välj minst en station."
     },
     "abort": {
       "already_configured": "Den här hållplatsen följs redan.",
       "no_line": "Nätverket anger ingen linje för den här hållplatsen.",
-      "cannot_connect": "Nätets data kan inte nås. Försök igen senare."
+      "cannot_connect": "Nätets data kan inte nås. Försök igen senare.",
+      "no_station": "Nätet publicerar ingen cykelstation eller P+R-parkering.",
+      "mobility_configured": "Nätets stationer följs redan: lägg till eller ta bort dem i inställningarna för den posten."
     }
   },
   "options": {
@@ -82,10 +100,28 @@
           "api_key": "Lämna tomt för att använda API:et för öppna data utan nyckel (ett tömt fält tar bort nyckeln).",
           "mobility": "Följs med hållplatsen: cyklar och lediga platser, lediga parkeringsplatser. Närmaste först; var och en får en sensor och visas på kortet."
         }
+      },
+      "stations": {
+        "title": "Cykelstationer och P+R",
+        "data": {
+          "mobility": "Stationer",
+          "scan_interval": "Uppdateringsintervall",
+          "api_key": "API-nyckel (valfri)"
+        },
+        "data_description": {
+          "mobility": "Varje följd station får en sensor: cyklar och lediga ställ, eller lediga platser.",
+          "api_key": "Lämna tomt för att använda API:et för öppna data utan nyckel (ett tömt fält tar bort nyckeln)."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Välj minst en linje."
+      "no_line_selected": "Välj minst en linje.",
+      "no_station_selected": "Välj minst en station."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "{network} cyklar och P+R"
     }
   },
   "entity": {
@@ -111,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Avgångarna kunde inte uppdateras: {error}"
+      "message": "Data kunde inte uppdateras: {error}"
     },
     "no_stop": {
-      "message": "Ingen hållplats i Public Transport är inläst."
+      "message": "Ingen post från Public Transport är inläst."
     }
   },
   "services": {

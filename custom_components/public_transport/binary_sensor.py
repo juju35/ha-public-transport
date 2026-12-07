@@ -8,7 +8,7 @@ from homeassistant.components.binary_sensor import BinarySensorDeviceClass, Bina
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import entry_stop
+from . import entry_stop, is_mobility_entry
 from .coordinator import PublicTransportConfigEntry
 from .entity import PublicTransportEntity
 
@@ -16,7 +16,9 @@ from .entity import PublicTransportEntity
 async def async_setup_entry(
     hass: HomeAssistant, entry: PublicTransportConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    async_add_entities([DisruptionSensor(entry, entry_stop(entry), "disruption")])
+    # An entry of stations alone has no line, so no traffic alert.
+    if not is_mobility_entry(entry):
+        async_add_entities([DisruptionSensor(entry, entry_stop(entry), "disruption")])
 
 
 class DisruptionSensor(PublicTransportEntity, BinarySensorEntity):

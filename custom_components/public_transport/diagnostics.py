@@ -8,7 +8,8 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant
 
-from . import entry_stop
+from . import entry_stop, is_mobility_entry
+from .const import CONF_MOBILITY
 from .coordinator import PublicTransportConfigEntry
 from .providers import Departure
 
@@ -17,7 +18,7 @@ TO_REDACT = {CONF_API_KEY}
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PublicTransportConfigEntry) -> dict[str, Any]:
     coordinator = entry.runtime_data
-    stop = entry_stop(entry)
+    stop = None if is_mobility_entry(entry) else entry_stop(entry)
     return {
         "entry": async_redact_data({"data": dict(entry.data), "options": dict(entry.options)}, TO_REDACT),
         "network": {
@@ -31,7 +32,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PublicT
             "lines": len(coordinator.lines),
             "alerts": [a.as_dict() for a in coordinator.alerts],
         },
-        "departures": [_departure(d) for d in coordinator.departures_for(stop)],
+        "departures": [_departure(d) for d in coordinator.departures_for(stop)] if stop else [],
+        "stations": [m.as_dict() for m in coordinator.mobility_for(list(entry.options.get(CONF_MOBILITY, [])))],
     }
 
 

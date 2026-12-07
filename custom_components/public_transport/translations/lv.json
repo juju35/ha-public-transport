@@ -12,6 +12,14 @@
           "api_key": "Obligāta Île-de-France Mobilités, TCL un CTS; neobligāta STAR, kur tā tikai palielina dienas kvotu."
         }
       },
+      "kind": {
+        "title": "Ko sekot",
+        "description": "Sekojiet atiešanām no pieturas vai tikai velonomas stacijām un P+R stāvvietām.",
+        "menu_options": {
+          "search": "Atiešanas no pieturas",
+          "mobility": "Velostacijas un P+R"
+        }
+      },
       "network_search": {
         "title": "Atrodiet savu tīklu",
         "description": "Ievadiet pilsētu vai tīkla nosaukumu. Tiek rādīti tikai transport.data.gouv.fr tīkli ar reāllaika datiem (GTFS-RT).",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Maršruti"
         }
+      },
+      "mobility": {
+        "title": "Velostacijas un P+R",
+        "description": "Izvēlieties {network} velostacijas un P+R stāvvietas: katrai būs sensors (velosipēdi vai brīvās vietas) velosipēdu un P+R kartītei. Pietura nav vajadzīga.",
+        "data": {
+          "mobility": "Stacijas"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Neviena pietura neatbilst šim nosaukumam.",
       "no_line_selected": "Izvēlieties vismaz vienu maršrutu.",
       "api_key_required": "Šim tīklam nepieciešama API atslēga.",
-      "no_network_found": "Neviens tīkls ar reāllaika datiem neatbilst šim nosaukumam."
+      "no_network_found": "Neviens tīkls ar reāllaika datiem neatbilst šim nosaukumam.",
+      "no_station_selected": "Izvēlieties vismaz vienu staciju."
     },
     "abort": {
       "already_configured": "Šai pieturai jau seko.",
       "no_line": "Tīkls šai pieturai nenorāda nevienu maršrutu.",
-      "cannot_connect": "Tīkla dati nav pieejami. Mēģiniet vēlāk."
+      "cannot_connect": "Tīkla dati nav pieejami. Mēģiniet vēlāk.",
+      "no_station": "Tīkls nepublicē nevienu velostaciju vai P+R stāvvietu.",
+      "mobility_configured": "Šī tīkla stacijām jau seko: pievienojiet vai noņemiet tās šī ieraksta opcijās."
     }
   },
   "options": {
@@ -82,10 +100,28 @@
           "api_key": "Atstājiet tukšu, lai izmantotu atvērto datu API bez atslēgas (iztukšots lauks noņem atslēgu).",
           "mobility": "Sekotas kopā ar pieturu: velosipēdi un brīvās vietas, brīvās stāvvietas. Vistuvākās vispirms; katrai ir sensors, un tā redzama kartītē."
         }
+      },
+      "stations": {
+        "title": "Velostacijas un P+R",
+        "data": {
+          "mobility": "Stacijas",
+          "scan_interval": "Atjaunināšanas intervāls",
+          "api_key": "API atslēga (neobligāta)"
+        },
+        "data_description": {
+          "mobility": "Katrai sekotajai stacijai ir sensors: velosipēdi un brīvās vietas novietnē vai brīvās stāvvietas.",
+          "api_key": "Atstājiet tukšu, lai izmantotu atvērto datu API bez atslēgas (iztukšots lauks noņem atslēgu)."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Izvēlieties vismaz vienu maršrutu."
+      "no_line_selected": "Izvēlieties vismaz vienu maršrutu.",
+      "no_station_selected": "Izvēlieties vismaz vienu staciju."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "{network} velosipēdi un P+R"
     }
   },
   "entity": {
@@ -111,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Atiešanas laikus neizdevās atjaunināt: {error}"
+      "message": "Datus neizdevās atjaunināt: {error}"
     },
     "no_stop": {
-      "message": "Nav ielādēta neviena Public Transport pietura."
+      "message": "Nav ielādēts neviens Public Transport ieraksts."
     }
   },
   "services": {

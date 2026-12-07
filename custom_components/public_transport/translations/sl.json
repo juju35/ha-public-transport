@@ -12,6 +12,14 @@
           "api_key": "Obvezen za Île-de-France Mobilités, TCL in CTS; neobvezen za STAR, kjer le poveča dnevno kvoto."
         }
       },
+      "kind": {
+        "title": "Kaj spremljati",
+        "description": "Spremljajte odhode s postajališča ali samo postaje izposoje koles in parkirišča P+R.",
+        "menu_options": {
+          "search": "Odhodi s postajališča",
+          "mobility": "Postaje koles in P+R"
+        }
+      },
       "network_search": {
         "title": "Poiščite svoje omrežje",
         "description": "Vpišite mesto ali ime omrežja. Prikazana so le omrežja s transport.data.gouv.fr, ki objavljajo podatke v realnem času (GTFS-RT).",
@@ -46,6 +54,13 @@
         "data": {
           "lines": "Linije"
         }
+      },
+      "mobility": {
+        "title": "Postaje koles in P+R",
+        "description": "Izberite postaje koles in parkirišča P+R omrežja {network}: vsaka dobi senzor (kolesa ali prosta mesta) za kartico koles in P+R. Postajališče ni potrebno.",
+        "data": {
+          "mobility": "Postaje"
+        }
       }
     },
     "progress": {
@@ -57,12 +72,15 @@
       "no_stop_found": "Nobeno postajališče se ne ujema s tem imenom.",
       "no_line_selected": "Izberite vsaj eno linijo.",
       "api_key_required": "To omrežje zahteva ključ API.",
-      "no_network_found": "Nobeno omrežje s podatki v realnem času ne ustreza temu imenu."
+      "no_network_found": "Nobeno omrežje s podatki v realnem času ne ustreza temu imenu.",
+      "no_station_selected": "Izberite vsaj eno postajo."
     },
     "abort": {
       "already_configured": "To postajališče se že spremlja.",
       "no_line": "Omrežje za to postajališče ne navaja nobene linije.",
-      "cannot_connect": "Podatki omrežja niso dosegljivi. Poskusite znova pozneje."
+      "cannot_connect": "Podatki omrežja niso dosegljivi. Poskusite znova pozneje.",
+      "no_station": "Omrežje ne objavlja nobene postaje koles ali parkirišča P+R.",
+      "mobility_configured": "Postaje tega omrežja se že spremljajo: dodajte ali odstranite jih v možnostih tega vnosa."
     }
   },
   "options": {
@@ -82,10 +100,28 @@
           "api_key": "Pustite prazno za uporabo API-ja odprtih podatkov brez ključa (izpraznjeno polje odstrani ključ).",
           "mobility": "Spremljano s postajališčem: kolesa in prosta stojala, prosta mesta. Najbližja najprej; vsako ima senzor in je prikazano na kartici."
         }
+      },
+      "stations": {
+        "title": "Postaje koles in P+R",
+        "data": {
+          "mobility": "Postaje",
+          "scan_interval": "Interval posodabljanja",
+          "api_key": "API ključ (neobvezno)"
+        },
+        "data_description": {
+          "mobility": "Vsaka spremljana postaja dobi senzor: kolesa in prosta stojala ali prosta mesta.",
+          "api_key": "Pustite prazno za uporabo API-ja odprtih podatkov brez ključa (izpraznjeno polje odstrani ključ)."
+        }
       }
     },
     "error": {
-      "no_line_selected": "Izberite vsaj eno linijo."
+      "no_line_selected": "Izberite vsaj eno linijo.",
+      "no_station_selected": "Izberite vsaj eno postajo."
+    }
+  },
+  "device": {
+    "mobility": {
+      "name": "Kolesa in P+R {network}"
     }
   },
   "entity": {
@@ -111,10 +147,10 @@
   },
   "exceptions": {
     "refresh_failed": {
-      "message": "Odhodov ni bilo mogoče posodobiti: {error}"
+      "message": "Podatkov ni bilo mogoče posodobiti: {error}"
     },
     "no_stop": {
-      "message": "Nobeno postajališče Public Transport ni naloženo."
+      "message": "Noben vnos Public Transport ni naložen."
     }
   },
   "services": {

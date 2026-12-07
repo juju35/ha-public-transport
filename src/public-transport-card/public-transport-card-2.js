@@ -120,7 +120,7 @@ export class TransportCard extends HTMLElement {
     // Back on the page after leaving it: drawn again in its default state.
     this._render();
     // The countdown follows the clock between two sensor updates.
-    if (!this._timer) this._timer = setInterval(() => this._render(), 15000);
+    if (!this._timer && this._ticks()) this._timer = setInterval(() => this._render(), 15000);
     // A new width (or the web font loaded): the status pill is fitted again, in the next frame.
     if (typeof ResizeObserver === 'function') {
       this._resize = this._resize || new ResizeObserver((entries) => {
@@ -209,7 +209,7 @@ export class TransportCard extends HTMLElement {
     if (Array.isArray(c.entities) && c.entities.length) return c.entities.map((e) => (typeof e === 'string' ? e : e.entity)).filter(Boolean);
     if (c.entity) return [c.entity];
     var hass = this._hass;
-    if (!this._auto || this._auto.some((id) => !hass?.states[id])) this._auto = TransportCard._findEntities(hass);
+    if (!this._auto || this._auto.some((id) => !hass?.states[id])) this._auto = this.constructor._findEntities(hass);
     return this._auto;
   }
 
@@ -228,7 +228,7 @@ export class TransportCard extends HTMLElement {
   _ensureShell() {
     if (this._root) return;
     this._root = this.attachShadow({ mode: 'open' });
-    this._root.innerHTML = `<style>${TransportCard._styles()}</style><ha-card><div class="body"></div></ha-card>`;
+    this._root.innerHTML = `<style>${this.constructor._styles()}</style><ha-card><div class="body"></div></ha-card>`;
     this._root.querySelector('ha-card').addEventListener('click', this._onClick.bind(this));
     this._root.querySelector('ha-card').addEventListener('keydown', (ev) => {
       if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest?.('[role="button"]')) {
@@ -247,7 +247,7 @@ export class TransportCard extends HTMLElement {
     // The focused control keeps the keyboard focus (or gets it back if its node was replaced), without scrolling the page.
     var focused = this._root.activeElement?.getAttribute?.('data-focus');
     var html = !stops.length
-      ? `<div class="empty">${transportEsc(t.no_entity)}</div>`
+      ? `<div class="empty">${transportEsc(this._emptyText(t))}</div>`
       : this._compact() ? this._renderCompact(stops, t) : this._renderFull(stops, t);
     this._root.querySelector('ha-card').classList.toggle('mini', this._compact());
     // The 15 s clock tick mostly draws the same thing: nothing is touched when the HTML did not change. Otherwise the
@@ -283,6 +283,16 @@ export class TransportCard extends HTMLElement {
     if (count && this._config.show_alerts) return { cls: level >= 3 ? 'crit' : 'warn', text: transportFill(t.alerts_count, { n: count }), n: count };
     if (!departures.length) return stops.some((s) => s.st) ? { cls: 'idle', text: t.no_departures_short } : null;
     return departures.some((d) => d.realtime) ? { cls: 'ok live', text: t.realtime } : { cls: 'idle', text: t.timetable };
+  }
+
+  // Whether the card follows the clock between two sensor updates (the countdowns; not the bikes and P+R card).
+  _ticks() {
+    return true;
+  }
+
+  // What the card says with nothing to show (the bikes and P+R card has its own).
+  _emptyText(t) {
+    return t.no_entity;
   }
 
   // Overridden by the mini card: compact view, and its detail button at the top right.
