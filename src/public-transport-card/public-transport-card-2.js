@@ -124,7 +124,8 @@ export class TransportCard extends HTMLElement {
     // A new width (or the web font loaded): the status pill is fitted again, in the next frame.
     if (typeof ResizeObserver === 'function') {
       this._resize = this._resize || new ResizeObserver((entries) => {
-        var w = Math.round(entries[entries.length - 1].contentRect.width);
+        // The exact width: a CSS breakpoint crossed by a fraction of a pixel changes the header too.
+        var w = entries[entries.length - 1].contentRect.width;
         if (w === this._fitWidth) return;
         this._fitWidth = w;
         cancelAnimationFrame(this._fitFrame);
@@ -177,7 +178,7 @@ export class TransportCard extends HTMLElement {
           var lead = head === text ? 0 : text.getBoundingClientRect().left - head.getBoundingClientRect().left;
           title = lead + transportTextWidth(text) + (parseFloat(getComputedStyle(row).columnGap) || 0);
         }
-        return title + pill.getBoundingClientRect().width <= row.getBoundingClientRect().width + 0.5;
+        return title + pill.getBoundingClientRect().width <= row.getBoundingClientRect().width + 0.05;
       };
       if (fits()) return;
       t.classList.add('below');
@@ -188,7 +189,7 @@ export class TransportCard extends HTMLElement {
       var bb = banner.getBoundingClientRect();
       var ground = banner.querySelector('.ground') ? parseFloat(getComputedStyle(banner).getPropertyValue('--g')) || 0 : 0;
       var tall = tb.top < bb.top - 0.5 || tb.bottom > bb.bottom - ground + 0.5;
-      if (!tall && !(label && label.scrollWidth > label.clientWidth + 0.5)) return;
+      if (!tall && !(label && transportTextWidth(label) > label.getBoundingClientRect().width + 0.05)) return;
       t.classList.add('dot-only');
       t.classList.remove('below');
       if (!fits()) t.classList.add('below');
