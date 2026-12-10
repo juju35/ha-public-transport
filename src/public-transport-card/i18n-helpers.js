@@ -47,7 +47,9 @@ export function transportEsc(s) {
 export function transportTextWidth(el) {
   var range = document.createRange();
   range.selectNodeContents(el);
-  return Math.max(el.scrollWidth, range.getBoundingClientRect().width);
+  // The text's whole width, cut or not (a range); the whole-pixel scrollWidth only when the text overflows its box,
+  // else a text that fits would read up to a pixel too wide.
+  return Math.max(range.getBoundingClientRect().width, el.scrollWidth > el.clientWidth ? el.scrollWidth : el.getBoundingClientRect().width);
 }
 
 export function transportIcon(name, cls) {
