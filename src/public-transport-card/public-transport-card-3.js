@@ -90,13 +90,17 @@ export class TransportCardEditor extends HTMLElement {
       this._form.addEventListener('value-changed', this._valueChanged.bind(this));
       this.appendChild(this._form);
     }
-    // The labels follow the language picked in the editor: rebuilt only when it changes.
+    // The labels follow the language picked in the editor. The schema carries translated option labels: it is set
+    // again when they change too, e.g. once the language's translations have loaded after a first render in
+    // English, with a new label function so that the field names are translated again as well.
     var lang = transportLang(this._hass, this._config);
-    if (lang !== this._lang) {
-      this._lang = lang;
-      var t = TransportI18n[lang].editor;
-      this._form.schema = this._schema(t);
+    var t = TransportI18n[lang].editor;
+    var schema = this._schema(t);
+    var schemaKey = JSON.stringify([lang, schema]);
+    if (schemaKey !== this._schemaKey) {
+      this._schemaKey = schemaKey;
       this._form.computeLabel = (field) => this._label(t, field.name);
+      this._form.schema = schema;
     }
     this._form.hass = this._hass;
     var data = Object.assign({}, this._defaults(), this._config);
