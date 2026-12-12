@@ -20,7 +20,7 @@ const context = {
 };
 vm.createContext(context);
 vm.runInContext(
-  `${source}\nthis.tp = { TransportMobilityCard, transportStation, transportStationLevel, transportMobilitySceneSvg, transportMobilityEditorSchema, TRANSPORT_MOBILITY_DEFAULTS, transportEsc, transportLang, transportLocale, transportMinutes, transportColor, transportFill, transportDepartures, TransportCard, TransportMiniCard, TransportI18n, transportEditorSchema, TRANSPORT_DEFAULTS, transportWatchOutside };`,
+  `${source}\nthis.tp = { TransportMobilityCard, transportStation, transportStationLevel, transportMobilitySceneSvg, transportMobilityEditorSchema, TRANSPORT_MOBILITY_DEFAULTS, transportEsc, transportLang, transportLocale, transportMinutes, transportColor, transportFill, transportDepartures, TransportCard, TransportMiniCard, TransportI18n, transportEditorSchema, TRANSPORT_DEFAULTS, transportWatchOutside, TransportCardEditor };`,
   context,
 );
 const { transportEsc, transportLang, transportLocale, transportMinutes, transportColor, transportFill, transportDepartures, TransportCard, TransportMiniCard, TransportI18n, transportEditorSchema } = context.tp;
@@ -772,4 +772,45 @@ test('bikes and P+R: an editor of its own options', () => {
   // No countdown to follow: no clock.
   assert.equal(TransportMobilityCard.prototype._ticks(), false);
   assert.equal(TransportCard.prototype._ticks(), true);
+});
+
+test('visual editor: schema and labels set again once the language\'s translations are in', () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...TransportI18n.fr.editor };
+  for (const k of Object.keys(fr)) TransportI18n.fr.editor[k] = TransportI18n.en.editor[k];
+  try {
+    const ed = new context.tp.TransportCardEditor();
+    ed._form = {};
+    ed._hass = { language: 'en', locale: { language: 'en' }, states: {} };
+    const config = { type: 'custom:public-transport-card', language: 'fr' };
+    ed.setConfig(config);
+    const form = ed._form;
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: 'language' }), TransportI18n.en.editor.language);
+    Object.assign(TransportI18n.fr.editor, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.equal(form.computeLabel({ name: 'language' }), fr.language);
+    // Nothing changed: the schema is kept.
+    const kept = form.schema;
+    ed.setConfig(config);
+    assert.equal(form.schema, kept);
+  } finally {
+    Object.assign(TransportI18n.fr.editor, fr);
+  }
+});
+
+test('charter: no filled button — only the frosted header buttons of the banner have a face, tabs are underlined', () => {
+  const css = TransportCard._styles() + context.tp.TransportMobilityCard._styles();
+  for (const [, sel, body] of css.matchAll(/([^{}]*(?:button|\.btn|\.tab|\.iconbtn)[^{}]*)\{([^}]*)\}/g)) {
+    if (/:hover|:focus/.test(sel)) continue;
+    const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+    if (!bg) continue;
+    // The 24 px round buttons sit on the illustrated banner: their frosted face stays.
+    assert.match(sel, /\.iconbtn/, `${sel.trim()} is filled: ${bg[1]}`);
+    assert.match(bg[1], /rgba\(255,\s*255,\s*255,\s*\.\d+\)/, `${sel.trim()} is frosted, not filled: ${bg[1]}`);
+  }
+  assert.match(css, /\.tab\.active \{ color: var\(--primary-text-color\); border-bottom-color: var\(--tp-accent\); \}/);
 });
