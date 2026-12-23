@@ -302,7 +302,7 @@ Through GTFS-RT: Toulouse (Tisséo), Montpellier (TaM), Bordeaux (TBM), Nantes (
 | Sète Agglopôle Méditerranée | [Réseau urbain Sète Agglopole Mobilité](https://transport.data.gouv.fr/datasets/reseau-bus-sete-agglopole-mobilite) | — |
 | Sud | [Réseau urbain CarSud](https://transport.data.gouv.fr/datasets/referentiel-topologique-reseau-carsud) | — |
 | Sud Corse | [Réseau urbain A Citadina](https://transport.data.gouv.fr/datasets/reseau-a-citadina-porto-vecchio-horaires-theoriques-et-temps-reel) | Yes |
-| Sud Estuaire | [Réseau urbain Brévibus](https://transport.data.gouv.fr/datasets/reseau-urbain-brevibus) | — |
+| Sud Estuaire | [Réseau urbain Brévibus](https://transport.data.gouv.fr/datasets/reseau-urbain-brevibus) | Yes |
 | Tarbes-Lourdes-Pyrénées | [Réseau urbain TLP](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-tarbes-lourdes-tlp-mobilites-gtfs) | — |
 | Terres Touloises | [Réseau urbain Colibri](https://transport.data.gouv.fr/datasets/fr-200052264-t0027-0000-1) | — |
 | Territoire de Lunéville à Baccarat | [Réseau urbain Lunéo](https://transport.data.gouv.fr/datasets/horaires-theoriques-et-temps-reel-du-reseau-lulu-en-bus-ex-luneo-gtfs-gtfs-rt) | Yes |
