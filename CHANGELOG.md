@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.1 - 2026-12-23
+
+### Fixes
+- *Approaching* (*Now*) is only said of real-time departures: a timetable time stays marked *Timetable* in the next departure, the rows, the banner and the mini card, and counts down to *< 1 min* (#67).
+- Two platforms of the same name: their tabs show the direction (*→ CH Dron*) instead of the same name twice, and too many tabs for the row are shortened rather than cut off (#67).
+- GTFS networks: the link words that some timetables capitalise are in lower case (*Gare de Tourcoing*, not *Gare De Tourcoing*), for the stops already added too (#67).
+
 ## 1.12.0 - 2026-12-22
 
 ### Features

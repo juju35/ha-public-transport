@@ -41,7 +41,8 @@ from .const import (
     SERVICE_REFRESH,
 )
 from .coordinator import NetworkCoordinator, PublicTransportConfigEntry
-from .providers import ProviderError, Stop, create_provider
+from .providers import GtfsProvider, ProviderError, Stop, create_provider
+from .providers.base import tidy_name
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -60,9 +61,11 @@ def is_mobility_entry(entry: PublicTransportConfigEntry) -> bool:
 
 def entry_stop(entry: PublicTransportConfigEntry) -> Stop:
     """The stop a config entry follows."""
+    name = entry.data[CONF_STOP_NAME]
     return Stop(
         id=entry.data[CONF_STOP_ID],
-        name=entry.data[CONF_STOP_NAME],
+        # An entry added before the names were tidied keeps the timetable's own capitals.
+        name=tidy_name(name) if entry.data[CONF_PROVIDER] == GtfsProvider.id else name,
         mode=entry.data[CONF_MODE],
         city=entry.data.get(CONF_STOP_CITY),
     )

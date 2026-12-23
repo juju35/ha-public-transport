@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import re
 import unicodedata
 from abc import ABC, abstractmethod
 from collections.abc import Awaitable, Callable, Iterable
@@ -295,6 +296,16 @@ class ListedStopsProvider(Provider):
     async def served_lines(self, stops: list[Stop]) -> dict[str, list[str]]:
         known = {stop.key: lines for stop, lines in await self._all_stops()}
         return {stop.key: known.get(stop.key, []) for stop in stops}
+
+
+# French link words that some timetables capitalise in the middle of a name ("Gare De Tourcoing", "Rue D'Arras").
+# Not the articles: "La Madeleine" is a town.
+LINK_WORDS = re.compile(r"(?<=[^\W\d_][ -])(?:(?:De|Du|Des|Et|À|Au|Aux|En|Sur|Sous)(?=[ -])|D(?=['’]))")
+
+
+def tidy_name(name: str) -> str:
+    """A French stop name or destination with its link words in lower case; a name all in capitals is left as it is."""
+    return LINK_WORDS.sub(lambda match: match.group().lower(), name)
 
 
 def fold(text: str) -> str:

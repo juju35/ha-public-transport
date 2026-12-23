@@ -6,7 +6,7 @@
 // card keeps its height (a re-created card is laid out again, which can move the dashboard under the reader's eyes).
 // An open <dialog> keeps its `open` state: it is driven by showModal() / close().
 import { TRANSPORT_ACCENT } from "./header-icon.js";
-import { TRANSPORT_DEFAULTS, TRANSPORT_SOON, transportColor, transportDepartures, transportEsc, transportFill, transportIcon, transportInDialog, transportIsSensor, transportLang, transportLocale, transportMinutes, transportTextWidth, transportWatchOutside } from "./i18n-helpers.js";
+import { TRANSPORT_DEFAULTS, TRANSPORT_SOON, transportColor, transportDepartures, transportEsc, transportFill, transportIcon, transportInDialog, transportIsSensor, transportLang, transportLocale, transportMinutes, transportSoon, transportTextWidth, transportWatchOutside } from "./i18n-helpers.js";
 import { TRANSPORT_APPROACH, TRANSPORT_LATE, transportIsNight, transportMode, transportSceneSvg } from "./banner-s-illustration.js";
 import { TransportI18n } from "./i18n/transporti18n.js";
 
@@ -326,16 +326,33 @@ export class TransportCard extends HTMLElement {
     return all.sort((x, y) => Date.parse(x.departure) - Date.parse(y.departure));
   }
 
-  // Several stops: the "All" tab, then one per stop, named after its mode when each stop has its own.
+  // Several stops: the "All" tab, then one per stop, named after its mode when each stop has its own, else after the
+  // stop — or, for platforms of the same name, where its departures go (the most frequent destination).
   _tabs(stops, t) {
     if (stops.length < 2) return [];
     var modes = stops.map((s) => transportMode(s.st?.attributes?.mode));
     var distinct = modes.every((m, i) => modes.indexOf(m) === i);
+    var names = stops.map((s) => s.st?.attributes?.stop_name || s.id);
+    var towards = stops.map((s) => this._towards(s));
+    // A direction only helps when it is not the same for another stop of that name.
+    var same = (i, list) => list.some((x, k) => k !== i && names[k] === names[i] && x === list[i]);
+    // The mode's icon tells the tabs apart, unless they all have the same: its room goes to the names.
+    var icons = new Set(modes).size > 1;
     return [{ key: 'all', label: t.all }].concat(stops.map((s, i) => ({
       key: s.id,
-      mode: modes[i],
-      label: distinct ? t[`mode_${modes[i]}`] : s.st?.attributes?.stop_name || s.id,
+      mode: icons ? modes[i] : undefined,
+      label: distinct ? t[`mode_${modes[i]}`] : same(i, names) && towards[i] && !same(i, towards) ? `→ ${towards[i]}` : names[i],
+      title: towards[i] ? `${names[i]} → ${towards[i]}` : names[i],
     })));
+  }
+
+  // The most frequent destination of a stop's departures ('' without any).
+  _towards(s) {
+    var count = {};
+    (transportDepartures(s.st?.attributes || {}) || []).forEach((d) => {
+      if (d.destination) count[d.destination] = (count[d.destination] || 0) + 1;
+    });
+    return Object.keys(count).reduce((best, name) => (count[name] > (count[best] || 0) ? name : best), '');
   }
 
   _selected(stops) {
@@ -356,7 +373,7 @@ export class TransportCard extends HTMLElement {
     var status = this._status(sel, t);
     var bar = tabs.length
       ? `<div class="tabs" role="tablist">${tabs.map((tab) => `<span class="tab${tab.key === tabKey ? ' active' : ''}" role="tab" tabindex="0" aria-selected="${tab.key === tabKey}" ` +
-        `data-action="tab" data-tab="${transportEsc(tab.key)}" data-focus="tab:${transportEsc(tab.key)}">${tab.mode ? transportIcon(tab.mode) : ''}<span>${transportEsc(tab.label)}</span></span>`).join('')}</div>`
+        `data-action="tab" data-tab="${transportEsc(tab.key)}" data-focus="tab:${transportEsc(tab.key)}"${tab.title ? ` title="${transportEsc(tab.title)}"` : ''}>${tab.mode ? transportIcon(tab.mode) : ''}<span>${transportEsc(tab.label)}</span></span>`).join('')}</div>`
       : `<span class="then">${transportEsc(t.following)}</span>`;
     html += `<div class="toolbar">${bar}${status ? `<span class="chip ${status.cls}${status.n ? ' has-alerts' : ''}" title="${transportEsc(status.text)}"><span class="dot"></span>${transportIcon('alert', 'cicon')}<span class="t">${transportEsc(status.text)}</span></span>` : ''}</div>`;
     html += this._notes(sel, t);
@@ -473,10 +490,11 @@ export class TransportCard extends HTMLElement {
     return next.realtime && (Number(next.delay) || 0) >= TRANSPORT_LATE ? 'late' : 'ontime';
   }
 
-  // The stop's display: the vehicle at the stop (▶), the minutes (n'), the hours (nh), or -- with nothing announced.
-  _board(next, minutes) {
+  // The stop's display: the vehicle at the stop in real time (▶), the minutes (n'), the hours (nh), or -- with nothing
+  // announced.
+  _board(next, minutes, now) {
     if (!next) return '--';
-    if (minutes <= TRANSPORT_SOON) return '▶';
+    if (transportSoon(next, now)) return '▶';
     return minutes < 60 ? `${minutes}'` : `${Math.floor(minutes / 60)}h`;
   }
 
@@ -492,7 +510,7 @@ export class TransportCard extends HTMLElement {
     var illustrated = c.show_scene && c.illustration !== false;
     var scene = illustrated
       ? transportSceneSvg(mode, state, transportColor(next?.color, TRANSPORT_ACCENT), transportColor(next?.text_color, '#ffffff'), next ? next.line : '',
-        !!next?.realtime, this._board(next, minutes), status, next ? Number(next.delay) || 0 : 0)
+        !!next?.realtime, this._board(next, minutes, now), status, next ? Number(next.delay) || 0 : 0)
       : '';
     var logo = this._logo(stops);
     var icon = `<div class="logo">${transportIcon(mode)}${logo ? `<span class="net"><img src="${transportEsc(logo)}" alt=""></span>` : ''}</div>`;
@@ -544,7 +562,7 @@ export class TransportCard extends HTMLElement {
   // delay (unless the pill already says it) and the times.
   _miniText(next, t, now, pill = '', delayInPill = false) {
     if (!next) return `<div class="trow"><div class="name">${transportEsc(this._config.title || t.default_title)}</div>${pill}</div><div class="stats">${transportEsc(t.no_departures_short)}</div>`;
-    var soon = transportMinutes(next.departure, now) <= TRANSPORT_SOON;
+    var soon = transportSoon(next, now);
     var sign = next.realtime
       ? `<span class="rt ok live" title="${transportEsc(t.realtime)}">${transportIcon('realtime')}</span>`
       : `<span class="rt idle" title="${transportEsc(t.timetable_hint)}">${transportIcon('clock')}</span>`;
@@ -569,7 +587,7 @@ export class TransportCard extends HTMLElement {
       var down = stops.every((s) => !this._usable(s));
       return `<div class="next quiet">${transportIcon(down ? 'offline' : 'night')}<span>${transportEsc(down ? t.unavailable : t.no_departures)}</span></div>`;
     }
-    var soon = transportMinutes(next.departure, now) <= TRANSPORT_SOON;
+    var soon = transportSoon(next, now);
     return `<div class="next"><div class="next-row">${this._badge(next, 'big')}` +
       `<div class="next-what"><span class="cap">${transportEsc(t.next_departure)}</span><span class="dest">${transportEsc(next.destination)}</span>` +
       `<span class="next-sub">${this._precision(next, t)}</span></div>` +
@@ -583,7 +601,7 @@ export class TransportCard extends HTMLElement {
     var share = Math.max(0, Math.min(1, 1 - minutes / TRANSPORT_APPROACH));
     var pos = Math.round(4 + share * 88);
     return `<div class="approach" style="--lc:${transportColor(d.color, TRANSPORT_ACCENT)};--p:${pos}%" aria-hidden="true">` +
-      `<span class="fill"></span><span class="vdot${minutes <= TRANSPORT_SOON ? ' soon' : ''}"></span><span class="smark">${transportIcon(d._mode || 'bus')}</span></div>`;
+      `<span class="fill"></span><span class="vdot${transportSoon(d, now) ? ' soon' : ''}"></span><span class="smark">${transportIcon(d._mode || 'bus')}</span></div>`;
   }
 
   _badge(d, size) {
@@ -593,10 +611,10 @@ export class TransportCard extends HTMLElement {
     return `<span class="lb${round ? ' round' : ''}${size ? ` ${size}` : ''}" style="--lc:${bg};--lt:${fg}">${transportEsc(d.line)}</span>`;
   }
 
-  // The state of a departure, as a pill: approaching, late or early, real time, or timetable only.
+  // The state of a departure, as a pill: approaching (in real time only), late or early, real time, or timetable only.
   _pill(d, t, now) {
     var delay = d.realtime ? Number(d.delay) || 0 : 0;
-    var p = transportMinutes(d.departure, now) <= TRANSPORT_SOON ? { cls: 'active', text: t.now, title: t.realtime }
+    var p = transportSoon(d, now) ? { cls: 'active', text: t.now, title: t.realtime }
       : delay > 0 ? { cls: 'warn', text: transportFill(t.late_short, { n: delay }), title: transportFill(t.late, { n: delay }) }
         : delay < 0 ? { cls: 'active', text: transportFill(t.early_short, { n: -delay }), title: transportFill(t.early, { n: -delay }) }
           : d.realtime ? { cls: 'ok', text: t.realtime, title: t.realtime } : { cls: 'idle', text: t.timetable, title: t.timetable_hint };
@@ -607,7 +625,8 @@ export class TransportCard extends HTMLElement {
     var minutes = transportMinutes(d.departure, now);
     var clock = this._clock(d.departure);
     if (this._config.time_format === 'absolute' || minutes >= 60) return clock;
-    return minutes < 1 ? t.now : transportFill(t.min, { n: minutes });
+    if (minutes < 1) return d.realtime ? t.now : transportFill(t.min, { n: '< 1' });
+    return transportFill(t.min, { n: minutes });
   }
 
   // Real time or timetable only, like the * of the stop displays; then the time (and the timetable one it replaces).
@@ -634,7 +653,7 @@ export class TransportCard extends HTMLElement {
 
   _renderRow(g, t, now) {
     var d = g.first;
-    var soon = transportMinutes(d.departure, now) <= TRANSPORT_SOON;
+    var soon = transportSoon(d, now);
     var sub = [this._config.time_format === 'absolute' ? '' : this._clock(d.departure), this._then(g.deps, t, now)].filter(Boolean).join(' · ');
     return `<div class="dep${soon ? ' soon' : ''}"><span class="when">${transportEsc(this._when(d, t, now))}</span>${this._badge(d)}` +
       `<div class="what"><span class="dest">${transportEsc(d.destination)}</span>${sub ? `<span class="sub">${transportEsc(sub)}</span>` : ''}</div>` +
@@ -867,8 +886,11 @@ export class TransportCard extends HTMLElement {
   .toolbar { display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 42px; border-bottom: 1px solid var(--divider-color, rgba(127,127,127,.15)); }
   .tabs { display: flex; gap: 20px; flex: 1 1 auto; min-width: 0; align-self: stretch; overflow: hidden; }
   .tab { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 0 0 0; font-size: 14px; font-weight: 500; color: var(--secondary-text-color);
-         border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; user-select: none; }
-  .tab .icon { width: 16px; height: 16px; }
+         border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; user-select: none; flex: 0 1 auto; min-width: 0; }
+  /* Too many names for the row: each is cut with an ellipsis (whole in its title) rather than the last tab lost. */
+  .tab span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .tab[data-tab="all"] { flex: none; }
+  .tab .icon { flex: none; width: 16px; height: 16px; }
   .tab.active { color: var(--primary-text-color); border-bottom-color: var(--tp-accent); }
   .tab:hover { color: var(--primary-text-color); }
   .then { flex: 1; font-size: 13px; font-weight: 500; color: var(--secondary-text-color); }

@@ -19,6 +19,7 @@ from custom_components.public_transport.providers import (
     search_networks,
 )
 from custom_components.public_transport.providers import gtfs as gtfs_module
+from custom_components.public_transport.providers.base import tidy_name
 from custom_components.public_transport.providers.gtfs import CATALOG_URL, catalog_networks
 from custom_components.public_transport.providers.gtfs_rt import DecodeError, fields, parse_feed
 
@@ -345,3 +346,22 @@ async def test_one_reading_for_stops_loading_together(hass, provider, aioclient_
     )
     await asyncio.gather(provider.search_stops("gare"), other.search_stops("gare"))
     assert len(loads) == 1
+
+
+@pytest.mark.parametrize(
+    ("name", "tidy"),
+    [
+        ("Gare De Tourcoing", "Gare de Tourcoing"),
+        ("Mons En Baroeul", "Mons en Baroeul"),
+        ("Rue D'Arras", "Rue d'Arras"),
+        ("Villeneuve-D’Ascq Hôtel-De-Ville", "Villeneuve-d’Ascq Hôtel-de-Ville"),
+        ("Mairie De La Madeleine", "Mairie de La Madeleine"),
+        ("De Gaulle", "De Gaulle"),
+        ("GARE DE LILLE", "GARE DE LILLE"),
+        ("CH Dron", "CH Dron"),
+        ("Rue Denis Du Péage", "Rue Denis du Péage"),
+    ],
+)
+def test_tidy_name(name: str, tidy: str) -> None:
+    """The link words of a French name in lower case, its articles and a name in capitals as they are (#67)."""
+    assert tidy_name(name) == tidy
