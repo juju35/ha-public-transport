@@ -92,6 +92,11 @@ export function transportMinutes(iso, now) {
   return Math.max(0, Math.floor((ms - now) / 60000));
 }
 
+// Approaching is only said of a departure in real time: a timetable time tells when it is due, not where the vehicle is.
+export function transportSoon(d, now) {
+  return !!d.realtime && transportMinutes(d.departure, now) <= TRANSPORT_SOON;
+}
+
 // The departures of a stop sensor (`departures`) or of a line sensor (`next_departures`) of the integration.
 export function transportDepartures(a) {
   return Array.isArray(a?.departures) ? a.departures : Array.isArray(a?.next_departures) ? a.next_departures : null;

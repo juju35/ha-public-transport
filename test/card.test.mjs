@@ -825,3 +825,30 @@ test('the next line selects the train or bus illustration at a mixed stop (#59)'
   assert.match(render('bus'), /class="banner bus/);
   assert.match(render(undefined), /class="banner bus/);
 });
+
+test('timetable times are never said to be approaching: the pill, the countdowns, the display (#67)', () => {
+  const planned = (min) => dep('M2', min, { realtime: false, delay: null });
+  const states = { 'sensor.a': stopState({}, { mode: 'metro', departures: [planned(0.5), planned(1), planned(9)] }) };
+  const list = [{ id: 'sensor.a', st: states['sensor.a'] }];
+  for (const cls of [TransportCard, TransportMiniCard]) {
+    const card = makeCard(cls, {}, states);
+    const html = cls === TransportCard ? card._renderFull(list, TransportI18n.en) : card._renderCompact(list, TransportI18n.en);
+    assert.doesNotMatch(html, />Now<|class="(?:count|dep|vdot) soon"|▶|pill active/);
+    assert.match(html, /&lt; 1 min/);
+    assert.match(html, /Timetable/);
+  }
+});
+
+test('platforms of the same name: their tabs show where they go, the name while it is not known (#67)', () => {
+  const t = TransportI18n.en;
+  const platform = (...names) => stopState({}, { mode: 'metro', stop_name: 'Gare de Tourcoing', departures: names.map((destination, i) => dep('M2', i * 4 + 3, { destination })) });
+  const labels = (a, b) => {
+    const card = makeCard(TransportCard, { entities: ['sensor.a', 'sensor.b'] }, { 'sensor.a': a, 'sensor.b': b });
+    return [...card._tabs(card._stops(), t).map((x) => x.label)].slice(1);
+  };
+  assert.deepEqual(labels(platform('Fort de Mons', 'Lomme Saint Philibert', 'Lomme Saint Philibert'), platform('CH Dron')), ['→ Lomme Saint Philibert', '→ CH Dron']);
+  assert.deepEqual(labels(platform('CH Dron'), platform('CH Dron')), ['Gare de Tourcoing', 'Gare de Tourcoing'], 'the same direction tells nothing');
+  assert.deepEqual(labels(platform(), platform('CH Dron')), ['Gare de Tourcoing', '→ CH Dron']);
+  const card = makeCard(TransportCard, { entities: ['sensor.a', 'sensor.b'] }, { 'sensor.a': platform('<b>'), 'sensor.b': platform('CH Dron') });
+  assert.match(card._renderFull(card._stops(), t), /title="Gare de Tourcoing → &lt;b&gt;"/);
+});

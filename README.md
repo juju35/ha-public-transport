@@ -529,7 +529,7 @@ Both cards open on a 90px illustrated banner: the stop's name (full card) or the
 
 Each animation of the card, in the light and dark themes (the dark theme shows the night picture).
 
-**The next departure is close** (2 minutes or less): the bus, with its line color and number, drives in and stops at the platform, the stop's display blinks `▶`; waves ripple from the display while the time is real time, the countdown pulses and the vehicle reaches the end of the approach bar.
+**The next departure is close** (2 minutes or less): the bus, with its line color and number, drives in and stops at the platform; in real time the stop's display blinks `▶` with waves rippling from it and the countdown pulses; the vehicle reaches the end of the approach bar.
 
 | Light | Dark |
 |---|---|
@@ -587,7 +587,7 @@ A delayed bus: the icon turns amber and the stop's display shows the delay.
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-public-transport/main/screenshots/card-delayed.png" alt="delayed card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-public-transport/main/screenshots/card-delayed-dark.png" alt="delayed card dark" width="400"> |
 
-Two stops (the metro station and the bus stop of the same name): the *All* tab, then one per mode; the traffic alerts unfolded: level, lines concerned, validity and a link to the network's page.
+Two stops (the metro station and the bus stop of the same name): the *All* tab, then one per mode (stops of the same mode are named after the stop, platforms of the same name after their direction: *→ CH Dron*); the traffic alerts unfolded: level, lines concerned, validity and a link to the network's page.
 
 | Light | Dark |
 |---|---|
@@ -645,7 +645,7 @@ All cards using the same entry share the pause. The refresh action respects it t
 
 When an update fails (quota reached, timeout, server error), the sensors keep the last departures — without those already gone — and flag them with their `stale` (`true`) and `last_error` attributes; the card says the network is unreachable. Only a failed first update leaves the stop to be set up again later.
 
-The card reads the stop sensors and counts the minutes down every 15 seconds by itself, between two updates. A departure 2 minutes away or less is *approaching*: the countdown pulses and the scene shows the vehicle arriving. The approach bar starts 10 minutes before the departure.
+The card reads the stop sensors and counts the minutes down every 15 seconds by itself, between two updates. A departure 2 minutes away or less is *approaching*: the scene shows the vehicle arriving and, for a real-time departure only, the countdown pulses and the pill says so; a timetable time stays marked *Timetable*, down to *< 1 min*. The approach bar starts 10 minutes before the departure.
 
 ### STAR open data
 

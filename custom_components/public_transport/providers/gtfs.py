@@ -32,7 +32,18 @@ from homeassistant.helpers.json import json_bytes
 from homeassistant.util import dt as dt_util
 from homeassistant.util.json import JSON_DECODE_EXCEPTIONS, json_loads
 
-from .base import Alert, Departure, Line, Provider, ProviderError, ProviderRateLimitError, Stop, by_level, fold
+from .base import (
+    Alert,
+    Departure,
+    Line,
+    Provider,
+    ProviderError,
+    ProviderRateLimitError,
+    Stop,
+    by_level,
+    fold,
+    tidy_name,
+)
 from .gtfs_rt import STOP_NO_DATA, STOP_SKIPPED, TRIP_CANCELED, DecodeError, Feed, TripUpdate, parse_feed
 
 _LOGGER = logging.getLogger(__name__)
@@ -547,7 +558,7 @@ class GtfsProvider(Provider):
         if not words:
             return []
         found = [
-            Stop(id=stop_id, name=name, mode=static.mode_of(stop_id), latitude=lat, longitude=lon)
+            Stop(id=stop_id, name=tidy_name(name), mode=static.mode_of(stop_id), latitude=lat, longitude=lon)
             for stop_id, (name, lat, lon, _) in static.stops.items()
             if all(w in fold(name) for w in words) and stop_id in static.stop_routes
         ]
@@ -562,7 +573,7 @@ class GtfsProvider(Provider):
 
     async def destinations(self, stops: list[Stop]) -> dict[str, list[str]]:
         static = self._static or await self._load_static()
-        return {stop.key: sorted(static.stop_headsigns.get(stop.id, ())) for stop in stops}
+        return {stop.key: sorted({tidy_name(h) for h in static.stop_headsigns.get(stop.id, ())}) for stop in stops}
 
     async def lines_at_stop(self, stop: Stop, lines: dict[str, Line] | None = None) -> list[Line]:
         static = self._static or await self._load_static()
@@ -694,7 +705,7 @@ def _apply(
     return Departure(
         line_id=route_id,
         line=line.short_name if line else route_id,
-        destination=headsign,
+        destination=tidy_name(headsign),
         departure=when,
         realtime=realtime,
         scheduled=scheduled if realtime else None,
@@ -718,7 +729,7 @@ def _added(static: GtfsStatic, stop_id: str, updates: dict[str, TripUpdate], now
                     Departure(
                         line_id=update.route_id,
                         line=line.short_name if line else update.route_id,
-                        destination=_terminus(static, update, stop_id),
+                        destination=tidy_name(_terminus(static, update, stop_id)),
                         departure=dt_util.utc_from_timestamp(moment),
                         realtime=True,
                         direction=update.direction_id,
