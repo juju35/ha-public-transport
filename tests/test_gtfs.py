@@ -365,3 +365,12 @@ async def test_one_reading_for_stops_loading_together(hass, provider, aioclient_
 def test_tidy_name(name: str, tidy: str) -> None:
     """The link words of a French name in lower case, its articles and a name in capitals as they are (#67)."""
     assert tidy_name(name) == tidy
+
+
+@pytest.mark.parametrize("limit", ["MAX_ZIP_BYTES", "MAX_UNZIPPED_BYTES"])
+async def test_a_timetable_too_large_is_refused(provider, aioclient_mock, tmp_path, monkeypatch, limit) -> None:
+    mock_feeds(aioclient_mock)
+    monkeypatch.setattr(gtfs_module, limit, 100)
+    with pytest.raises(ProviderError):
+        await provider._load_static()
+    assert not [file for file in tmp_path.rglob("*") if file.suffix in (".zip", ".part")]

@@ -52,6 +52,9 @@ CATALOG_URL = "https://transport.data.gouv.fr/api/datasets"
 TIMEOUT = aiohttp.ClientTimeout(total=30)
 DOWNLOAD_TIMEOUT = aiohttp.ClientTimeout(total=600, sock_read=120)
 STATIC_REFRESH = timedelta(hours=24)
+# Well above the national timetables: past these, the file is not a timetable, or would fill the disk.
+MAX_ZIP_BYTES = 512 * 1024 * 1024
+MAX_UNZIPPED_BYTES = 8 * 1024 * 1024 * 1024
 # Departures looked for this far ahead, at most this many per stop.
 HORIZON = timedelta(hours=3)
 # When nothing runs within HORIZON (typically overnight), look this far to keep the next departures.
@@ -91,6 +94,15 @@ def _seconds(value: str) -> int | None:
     except ValueError:
         return None
     return hours * 3600 + minutes * 60 + seconds
+
+
+def _is_timetable(path: Path) -> bool:
+    """Whether the file is a zip of a plausible size once unpacked (zipfile never reads past the sizes it lists)."""
+    try:
+        with zipfile.ZipFile(path) as archive:
+            return sum(member.file_size for member in archive.infolist()) <= MAX_UNZIPPED_BYTES
+    except (OSError, zipfile.BadZipFile):
+        return False
 
 
 def _rows(archive: zipfile.ZipFile, name: str) -> Iterator[dict[str, str]]:
@@ -481,16 +493,23 @@ class GtfsProvider(Provider):
                 await self._executor(partial.parent.mkdir, 0o755, True, True)
                 handle = await self._executor(partial.open, "wb")
                 try:
+                    size = 0
                     async for chunk in resp.content.iter_chunked(1 << 16):
+                        size += len(chunk)
+                        if size > MAX_ZIP_BYTES:
+                            raise ProviderError(f"The {self.network_name} timetable is too large")
                         await self._executor(handle.write, chunk)
                 finally:
                     await self._executor(handle.close)
                 etag, modified = resp.headers.get("ETag"), resp.headers.get("Last-Modified")
+        except ProviderError:
+            await self._executor(partial.unlink, True)
+            raise
         except TimeoutError as err:
             raise ProviderError(f"Timeout while downloading the {self.network_name} timetable") from err
         except aiohttp.ClientError as err:
             raise ProviderError(f"Cannot download the {self.network_name} timetable: {err}") from err
-        if not await self._executor(zipfile.is_zipfile, partial):
+        if not await self._executor(_is_timetable, partial):
             await self._executor(partial.unlink, True)
             raise ProviderError(f"The {self.network_name} timetable is not a GTFS zip")
         await self._executor(partial.replace, path)
