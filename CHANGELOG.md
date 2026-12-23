@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- A timetable far larger than a real one is refused instead of filling the disk.
+
 ## 1.12.1 - 2026-12-23
 
 ### Fixes
