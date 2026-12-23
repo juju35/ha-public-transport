@@ -490,10 +490,11 @@ export class TransportCard extends HTMLElement {
     return next.realtime && (Number(next.delay) || 0) >= TRANSPORT_LATE ? 'late' : 'ontime';
   }
 
-  // The stop's display: the vehicle at the stop in real time (▶), the minutes (n'), the hours (nh), or -- with nothing announced.
-  _board(next, minutes) {
+  // The stop's display: the vehicle at the stop in real time (▶), the minutes (n'), the hours (nh), or -- with nothing
+  // announced.
+  _board(next, minutes, now) {
     if (!next) return '--';
-    if (transportSoon(next, this._now())) return '▶';
+    if (transportSoon(next, now)) return '▶';
     return minutes < 60 ? `${minutes}'` : `${Math.floor(minutes / 60)}h`;
   }
 
@@ -509,7 +510,7 @@ export class TransportCard extends HTMLElement {
     var illustrated = c.show_scene && c.illustration !== false;
     var scene = illustrated
       ? transportSceneSvg(mode, state, transportColor(next?.color, TRANSPORT_ACCENT), transportColor(next?.text_color, '#ffffff'), next ? next.line : '',
-        !!next?.realtime, this._board(next, minutes), status, next ? Number(next.delay) || 0 : 0)
+        !!next?.realtime, this._board(next, minutes, now), status, next ? Number(next.delay) || 0 : 0)
       : '';
     var logo = this._logo(stops);
     var icon = `<div class="logo">${transportIcon(mode)}${logo ? `<span class="net"><img src="${transportEsc(logo)}" alt=""></span>` : ''}</div>`;
