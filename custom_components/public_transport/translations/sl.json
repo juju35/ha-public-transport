@@ -17,6 +17,7 @@
         "description": "Spremljajte odhode s postajališča ali samo postaje izposoje koles in parkirišča P+R.",
         "menu_options": {
           "search": "Odhodi s postajališča",
+          "download": "Odhodi s postajališča",
           "mobility": "Postaje koles in P+R"
         }
       },

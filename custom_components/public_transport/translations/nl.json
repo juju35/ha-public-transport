@@ -17,6 +17,7 @@
         "description": "Volg de vertrekken bij een halte, of alleen deelfietsstations en P+R-terreinen.",
         "menu_options": {
           "search": "Vertrekken bij een halte",
+          "download": "Vertrekken bij een halte",
           "mobility": "Fietsstations en P+R"
         }
       },

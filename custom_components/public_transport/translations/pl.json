@@ -17,6 +17,7 @@
         "description": "Śledź odjazdy z przystanku albo same stacje rowerów miejskich i parkingi P+R.",
         "menu_options": {
           "search": "Odjazdy z przystanku",
+          "download": "Odjazdy z przystanku",
           "mobility": "Stacje rowerowe i P+R"
         }
       },

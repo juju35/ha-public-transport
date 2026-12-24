@@ -17,6 +17,7 @@
         "description": "Siga as partidas numa paragem, ou apenas as estações de bicicletas partilhadas e os parques de estacionamento P+R.",
         "menu_options": {
           "search": "Partidas numa paragem",
+          "download": "Partidas numa paragem",
           "mobility": "Estações de bicicletas e P+R"
         }
       },

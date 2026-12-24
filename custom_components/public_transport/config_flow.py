@@ -69,6 +69,7 @@ from .providers import (
 )
 
 CONF_LINE_NAMES = "line_names"
+MAX_LISTED_STATIONS = 60
 PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 # The update interval of an entry (a stop, or stations alone).
 _INTERVAL = NumberSelector(
@@ -87,7 +88,8 @@ def _stations_selector(stations: dict[str, tuple[str, str]]) -> SelectSelector:
         SelectSelectorConfig(
             options=[SelectOptionDict(value=key, label=label) for key, (_, label) in stations.items()],
             multiple=True,
-            mode=SelectSelectorMode.LIST,
+            # A big bike-share system has hundreds of stations: a field to type in, rather than endless check boxes.
+            mode=SelectSelectorMode.LIST if len(stations) <= MAX_LISTED_STATIONS else SelectSelectorMode.DROPDOWN,
         )
     )
 
@@ -170,7 +172,9 @@ class PublicTransportConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_kind(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """A network that also publishes them: a stop's departures, or bike-share stations and park-and-rides alone."""
-        return self.async_show_menu(step_id="kind", menu_options=["search", "mobility"])
+        # The timetable of a generic network is only downloaded for a stop.
+        departures = "download" if self._network else "search"
+        return self.async_show_menu(step_id="kind", menu_options=[departures, "mobility"])
 
     def _user_form(self, errors: dict[str, str]) -> ConfigFlowResult:
         options = [
@@ -211,7 +215,10 @@ class PublicTransportConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             self._network = self._networks[user_input[CONF_NETWORK]]
             self._provider_instance = None
+            self._stations = {}
             self._download = None
+            if self._network.bikes_urls:
+                return await self.async_step_kind()
             return await self.async_step_download()
         options = [SelectOptionDict(value=n.id, label=n.label) for n in self._networks.values()]
         schema = vol.Schema(
@@ -305,6 +312,8 @@ class PublicTransportConfigFlow(ConfigFlow, domain=DOMAIN):
                 data: dict[str, Any] = {CONF_PROVIDER: self._provider_id, CONF_KIND: KIND_MOBILITY}
                 if self._api_key:
                     data[CONF_API_KEY] = self._api_key
+                if self._network:
+                    data[CONF_NETWORK] = self._network.as_dict()
                 return self.async_create_entry(
                     title=f"{provider.network_name} bikes & P+R",
                     data=data,
@@ -601,9 +610,11 @@ def _station_choices(
     ranked = sorted(((metres(s), s) for s in stations), key=lambda x: (x[0] is None, x[0] or 0, x[1].name.lower()))
     choices: dict[str, tuple[str, str]] = {}
     for dist, station in ranked:
-        # With the stop's place, a station with no place of its own is offered only once followed.
+        # With the stop's place, a bike station with no place of its own is offered only once followed. The car parks of
+        # a network that does not place them (TCL) are few: all offered, after the others.
+        unplaced_park = dist is None and station.kind == "park"
         near = place is None or (dist is not None and dist <= MOBILITY_RADIUS)
-        if station.key not in followed and (not near or len(choices) >= MAX_MOBILITY_CHOICES):
+        if station.key not in followed and not unplaced_park and (not near or len(choices) >= MAX_MOBILITY_CHOICES):
             continue
         name = _station_label(station.kind, station.name)
         where = (

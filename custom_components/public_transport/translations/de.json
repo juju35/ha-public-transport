@@ -17,6 +17,7 @@
         "description": "Verfolgen Sie die Abfahrten an einer Haltestelle oder nur Fahrradverleihstationen und P+R-Parkplätze.",
         "menu_options": {
           "search": "Abfahrten an einer Haltestelle",
+          "download": "Abfahrten an einer Haltestelle",
           "mobility": "Fahrradstationen und P+R"
         }
       },

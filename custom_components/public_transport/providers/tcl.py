@@ -5,7 +5,10 @@ are typed in the API key field as `login:password` (basic authentication). Datas
 - tcl_sytral.tclarret: stops, with `desserte` listing the lines and directions serving each one ("C3:A,86:R");
 - tcl_sytral.tclpassagearret: coming passages by stop (`id`), `ligne`, `direction`, `heurepassage` and `type`
   ("E" estimated in real time, "T" timetable);
-- tcl_sytral.tclalertetrafic_2: traffic alerts (`ligne_cli` / `ligne_com`, `titre`, `message`, `debut`, `fin`).
+- tcl_sytral.tclalertetrafic_2: traffic alerts (`ligne_cli` / `ligne_com`, `titre`, `message`, `debut`, `fin`);
+- tcl_sytral.tclparcrelaistr: park-and-rides (`id`, `nom`, `capacite`, `nb_tot_place_dispo` free spaces, null when
+  the car park is not counted and -1 when unknown), without their coordinates.
+The Vélo'v stations come from the GBFS feed of their operator, without a key.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ from .base import (
     Departure,
     Line,
     ListedStopsProvider,
+    Mobility,
     ProviderAuthError,
     ProviderError,
     Stop,
@@ -29,11 +33,15 @@ from .base import (
     by_level,
     to_float,
 )
+from .gbfs import GbfsSystem
 
 API = "https://download.data.grandlyon.com/ws/rdata"
 STOPS = "tcl_sytral.tclarret"
 PASSAGES = "tcl_sytral.tclpassagearret"
 ALERTS = "tcl_sytral.tclalertetrafic_2"
+PARK_RIDES = "tcl_sytral.tclparcrelaistr"
+PARK_PREFIX = re.compile(r"^Parc[- ]Relais(?: TCL)?\s+(?=\S)", re.IGNORECASE)
+VELOV = "https://api.cyclocity.fr/contracts/lyon/gbfs/gbfs.json"
 ZONE = "Europe/Paris"
 METRO = re.compile(r"^(?:[A-D]|F[12])$")
 TRAM = re.compile(r"^T\d+$")
@@ -73,6 +81,11 @@ class TclProvider(ListedStopsProvider):
     area = "Lyon"
     url = "https://data.grandlyon.com"
     api_key_mode = "required"
+    has_mobility = True
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._bikes = GbfsSystem(VELOV, self._get_json)
 
     def _auth(self) -> dict[str, str]:
         login, _, password = (self.api_key or "").partition(":")
@@ -109,6 +122,30 @@ class TclProvider(ListedStopsProvider):
                 )
             )
         return stops
+
+    async def mobility(self) -> list[Mobility]:
+        """The Vélo'v stations and the TCL park-and-rides."""
+        return await self._mobility_from(self._bikes.stations, self._park_rides)
+
+    async def _park_rides(self) -> list[Mobility]:
+        parks = []
+        for record in await self._values(PARK_RIDES):
+            # No figure at all (null): a car park that is not counted.
+            free = to_float(record.get("nb_tot_place_dispo"))
+            if record.get("id") in (None, "") or free is None:
+                continue
+            capacity = to_float(record.get("capacite"))
+            parks.append(
+                Mobility(
+                    id=str(record["id"]),
+                    kind="park",
+                    name=PARK_PREFIX.sub("", str(record.get("nom") or record["id"])).strip(),
+                    # -1: the figure is unknown for now.
+                    available=int(free) if free >= 0 else None,
+                    capacity=int(capacity) if capacity else None,
+                )
+            )
+        return parks
 
     async def lines_at_stop(self, stop: Stop, lines: dict[str, Line] | None = None) -> list[Line]:
         lines = lines or await self.lines()

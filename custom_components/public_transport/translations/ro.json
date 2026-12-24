@@ -17,6 +17,7 @@
         "description": "Urmăriți plecările dintr-o stație sau doar stațiile de biciclete și parcările P+R.",
         "menu_options": {
           "search": "Plecări dintr-o stație",
+          "download": "Plecări dintr-o stație",
           "mobility": "Stații de biciclete și P+R"
         }
       },

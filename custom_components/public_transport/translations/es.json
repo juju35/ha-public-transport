@@ -17,6 +17,7 @@
         "description": "Siga las salidas en una parada, o solo las estaciones de bicicletas y los aparcamientos disuasorios.",
         "menu_options": {
           "search": "Salidas en una parada",
+          "download": "Salidas en una parada",
           "mobility": "Estaciones de bicicletas y P+R"
         }
       },

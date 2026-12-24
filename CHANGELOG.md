@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.0 - 2026-12-24
+
+### Features
+- **Bike stations on more networks**: Vélib' (Île-de-France Mobilités), Vélo'v (TCL), Vélhop (CTS), and the bike-share systems of about 40 GTFS-RT networks (Toulouse, Bordeaux, Lille, Marseille, Montpellier, Nantes, Rouen, Nancy, Brest…). As on STAR, they are followed with a stop or on their own, with a sensor each and on both cards. The networks already added get them too, in their options.
+- **Park-and-rides of Lyon and Strasbourg**: the free spaces of the TCL car parks that are counted and of those of the Eurométropole.
+- Bikes of a GTFS-RT network followed on their own: its timetable is not downloaded.
+- Setup and options: a long list of stations is a field to type in instead of hundreds of check boxes.
+
 ## 1.12.2 - 2026-12-24
 
 ### Fixes

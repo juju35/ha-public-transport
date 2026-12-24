@@ -17,6 +17,7 @@
         "description": "Segui le partenze a una fermata, oppure solo le stazioni di bike sharing e i parcheggi scambiatori.",
         "menu_options": {
           "search": "Partenze a una fermata",
+          "download": "Partenze a una fermata",
           "mobility": "Stazioni bici e P+R"
         }
       },

@@ -17,6 +17,7 @@
         "description": "Kövesse a megálló indulásait, vagy csak a közbringaállomásokat és a P+R parkolókat.",
         "menu_options": {
           "search": "Indulások egy megállóból",
+          "download": "Indulások egy megállóból",
           "mobility": "Bringaállomások és P+R"
         }
       },

@@ -69,7 +69,7 @@ Home Assistant integration for the **next departures at your public transport st
 - **Traffic alert** binary sensor per stop, on while an alert concerns one of its lines
 - **Real time or timetable**, for each departure: real-time times come with their delay to the timetable; timetable-only times are marked like the `*` of the stop displays
 - **Hundreds of networks**: a generic GTFS / GTFS-RT provider searches the national catalogue by city or network name, downloads the timetable once a day and corrects it with the real-time feed
-- **Bike stations and park-and-rides** (STAR): bikes and free docks, free spaces (with the disabled, electric and car-pool ones), a sensor each — followed with a stop (an *Around the stop* strip on the card) or on their own, with no stop
+- **Bike stations and park-and-rides** ([where](#bike-stations-and-park-and-rides)): bikes and free docks, free spaces (with the disabled, electric and car-pool ones), a sensor each — followed with a stop (an *Around the stop* strip on the card) or on their own, with no stop
 - **Network logo** on the card's banner, when the integration ships one
 - **Shared polling per network** — requests are batched where supported. IDFM, TCL and CTS fetch departures per active stop.
 - `public_transport.refresh` action to update now
@@ -90,6 +90,18 @@ Home Assistant integration for the **next departures at your public transport st
 | **GTFS-RT** | Any network of [transport.data.gouv.fr](https://transport.data.gouv.fr) with a GTFS-RT feed | All (from the GTFS route types) | Yes: trip updates (delays, cancelled trips, skipped stops, extra trips) | When the network publishes service alerts | GTFS + GTFS-RT of the national access point (licences vary by network, mostly ODbL or Licence Ouverte) |
 
 Through GTFS-RT: Toulouse (Tisséo), Montpellier (TaM), Bordeaux (TBM), Nantes (Naolib), Lille (Ilévia), Rouen (Astuce), Nice (Lignes d'Azur), Tours (Fil Bleu), Le Havre (LiA), Angers (Irigo), Brest (Bibus), and many smaller networks — any dataset of the catalogue with both a GTFS file and a GTFS-RT feed. More networks can be added as providers: see [Adding a network](#adding-a-network).
+
+### Bike stations and park-and-rides
+
+| Network | Bike stations | Park-and-rides |
+|---|---|---|
+| STAR | LE vélo STAR | Yes, with the disabled, electric and car-pool spaces |
+| Île-de-France Mobilités | Vélib' | No open data in real time |
+| TCL | Vélo'v | Yes, those that are counted |
+| CTS | Vélhop | Yes, those of the Eurométropole |
+| GTFS-RT | The bike-share systems with stations that the catalogue lists for the same area: about 40 networks, such as Toulouse, Bordeaux, Lille, Marseille, Montpellier, Nantes, Rouen, Nancy or Brest | No national open data in real time |
+
+Free-floating bikes and scooters have no station: they are not offered.
 
 ### Cities and networks through GTFS-RT
 
@@ -373,7 +385,7 @@ Copy `custom_components/public_transport/` to `/config/custom_components/public_
 
 Add the integration again for each stop. Each stop is a device with its own sensors.
 
-**Bike stations and P+R alone** (STAR): after choosing the network, pick **Bike stations and P+R** instead of **Departures at a stop**, then tick the park-and-rides and bike-share stations to follow — no stop needed. One such entry per network, a device *STAR bikes and P+R* with a sensor per station, shown by the [bikes and P+R card](#bikes-and-pr-card). Its options (**Configure**) change the stations, the update interval and the API key.
+**Bike stations and P+R alone** ([networks that publish them](#bike-stations-and-park-and-rides)): after choosing the network, pick **Bike stations and P+R** instead of **Departures at a stop**, then tick the park-and-rides and bike-share stations to follow — no stop needed. One such entry per network, a device *STAR bikes and P+R* with a sensor per station, shown by the [bikes and P+R card](#bikes-and-pr-card). Its options (**Configure**) change the stations, the update interval and the API key.
 
 Options (**Configure** button):
 
@@ -384,7 +396,7 @@ Options (**Configure** button):
 | Pause updates | Off | Whole weekdays, daily start/end times and inclusive dates, per entry |
 | Departures kept | 6 | Coming departures in the stop sensor's attributes, which the card shows |
 | API key | none | Required by IDFM, TCL and CTS; for STAR, it only raises the daily quota of the open data API (free account on data.explore.star.fr) |
-| Bike stations and park-and-rides | none | STAR: the bike-share stations and park-and-rides to follow with the stop, nearest first (within 3 km of the stop, distance shown); each one gets a sensor and shows on the card. They are only fetched while one is followed, with the departures |
+| Bike stations and park-and-rides | none | On the [networks that publish them](#bike-stations-and-park-and-rides): the bike-share stations and park-and-rides to follow with the stop, nearest first (within 3 km of the stop, distance shown; the TCL car parks, published without their place, are all listed); each one gets a sensor and shows on the card. They are only fetched while one is followed, with the departures |
 
 ### Entities
 
@@ -484,7 +496,7 @@ The mini card takes the same options; `max_departures` applies to its full view,
 
 ### Bikes and P+R card
 
-`custom:public-transport-mobility-card` shows the followed bike-share stations and park-and-rides on their own (STAR), whether they are followed with a stop or alone:
+`custom:public-transport-mobility-card` shows the followed bike-share stations and park-and-rides on their own, whether they are followed with a stop or alone:
 
 - the banner: *Bikes and P+R* (or *Bike stations*, *Park and ride* when it shows one kind), the number of stations and the network's logo; at the right, the bike station and the P+R car park under the skyline, with as many bikes and cars as there are left at the first station of each kind
 - the status pill: *Available* (green), *Running low: n* (amber: under 3 bikes, under 10 % of the spaces), *Empty or full: n* (red: no bike, no space), *Closed*, or *Offline* (red when the last fetch failed and the figures are the previous ones, grey when no sensor reads)
@@ -666,6 +678,7 @@ The catalogue is the [transport.data.gouv.fr API](https://transport.data.gouv.fr
 - The GTFS zip is downloaded into `.storage/public_transport/` and refreshed once a day (conditional request); it is read in the background, keeping the stops, routes, trips, calendars and only the timetable of the followed stops.
 - Departures are the timetable of the next 3 hours, corrected by the GTFS-RT trip updates: times or delays (propagated to the following stops), cancelled trips and skipped stops removed, extra trips added. When the real-time feed fails, the timetable is still shown, marked as such.
 - Alerts come from the service alerts feed, when there is one; an alert on a stop concerns the lines serving it.
+- Bike stations come from the bike-share systems ([GBFS](https://gbfs.org)) that the catalogue lists for the same area; they are only asked for while one is followed.
 - The GTFS-RT protocol buffers are read by a small built-in decoder: no extra dependency.
 
 ### Île-de-France Mobilités, TCL and CTS
@@ -675,6 +688,8 @@ The catalogue is the [transport.data.gouv.fr API](https://transport.data.gouv.fr
 | IDFM | PRIM `stop-monitoring` (one request per stop; 1,000,000 a day) | `arrets-lignes`, `referentiel-des-lignes` (official colors) | PRIM `general-message`, for the lines seen at the followed stops |
 | TCL | `tcl_sytral.tclpassagearret` (one request per stop) | `tcl_sytral.tclarret` (lines from `desserte`) | `tcl_sytral.tclalertetrafic_2` |
 | CTS | SIRI `stop-monitoring` (one request per stop) | `stoppoints-discovery`, `lines-discovery` (official colors) | SIRI `general-message` |
+
+Their bike stations come from the GBFS feeds of Vélib', Vélo'v and Vélhop, without a key. The park-and-rides come from `tcl_sytral.tclparcrelaistr` (TCL, same account) and from `occupation-parkings-temps-reel` of [data.strasbourg.eu](https://data.strasbourg.eu) (CTS, without a key).
 
 ### Network logos
 
