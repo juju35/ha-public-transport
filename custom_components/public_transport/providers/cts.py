@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .base import Alert, Line, ListedStopsProvider, Mobility, ProviderAuthError, Stop, basic_auth
+from .base import Alert, Line, ListedStopsProvider, Mobility, ProviderAuthError, Stop, basic_auth, to_count, to_float
 from .gbfs import GbfsSystem
 from .siri import SiriMonitoringProvider, general_messages, items, text
 
@@ -91,22 +91,23 @@ class CtsProvider(SiriMonitoringProvider, ListedStopsProvider):
     async def _park_rides(self) -> list[Mobility]:
         data = await self._get_json(PARKS, params={"limit": 100})
         parks = []
-        for record in items((data or {}).get("results")):
+        for record in items(data.get("results")) if isinstance(data, dict) else []:
             if not isinstance(record, dict) or record.get("parking_relais") != "oui" or not record.get("idsurfs"):
                 continue
-            free, capacity, state = record.get("libre"), record.get("total"), record.get("etat")
-            place = record.get("position") or {}
+            state = record.get("etat")
+            place = record.get("position")
+            place = place if isinstance(place, dict) else {}
             parks.append(
                 Mobility(
                     id=str(record["idsurfs"]),
                     kind="park",
                     name=str(record.get("nom_parking") or record["idsurfs"]).removeprefix("Parking ").strip(),
                     # State 0: no live figure (`libre` is then 0, which would read as full).
-                    available=int(free) if free is not None and state != 0 else None,
-                    capacity=int(capacity) if capacity else None,
+                    available=to_count(record.get("libre")) if state != 0 else None,
+                    capacity=to_count(record.get("total")) or None,
                     open=state != PARK_CLOSED,
-                    latitude=place.get("lat"),
-                    longitude=place.get("lon"),
+                    latitude=to_float(place.get("lat")),
+                    longitude=to_float(place.get("lon")),
                 )
             )
         return parks

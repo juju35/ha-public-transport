@@ -101,7 +101,7 @@ Through GTFS-RT: Toulouse (Tisséo), Montpellier (TaM), Bordeaux (TBM), Nantes (
 | CTS | Vélhop | Yes, those of the Eurométropole |
 | GTFS-RT | The bike-share systems with stations that the catalogue lists for the same area: about 40 networks, such as Toulouse, Bordeaux, Lille, Marseille, Montpellier, Nantes, Rouen, Nancy or Brest | No national open data in real time |
 
-Free-floating bikes and scooters have no station: they are not offered.
+Free-floating bikes and scooters have no station: they are not offered. When only one source of a network fails (the bikes, or the car parks), its stations are unavailable and the others go on.
 
 ### Cities and networks through GTFS-RT
 

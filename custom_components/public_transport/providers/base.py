@@ -346,6 +346,12 @@ def to_float(value: Any) -> float | None:
         return None
 
 
+def to_count(value: Any) -> int | None:
+    """A number of bikes or spaces; None when it is missing, negative (unknown) or not a number."""
+    number = to_float(value)
+    return int(number) if number is not None and 0 <= number < 1_000_000 else None
+
+
 def by_level(alerts: Iterable[Alert]) -> list[Alert]:
     """The gravest alerts first."""
     return sorted(alerts, key=lambda a: -a.level)

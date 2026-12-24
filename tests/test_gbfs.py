@@ -255,9 +255,38 @@ async def test_gtfs_entry_added_before_the_bikes(hass: HomeAssistant, aioclient_
     assert old["id"] == "tisseo"
     transit = provider(hass, "gtfs", None, network=old)
     # Two systems with the same station number: both are kept.
-    assert [(m.key, m.name) for m in await transit.mobility()] == [("bike:1", "A"), ("bike:1-2", "B")]
+    assert [(m.key, m.name) for m in await transit.mobility()] == [("bike:1", "A"), ("bike:2-1", "B")]
     await transit.mobility()
     assert sum(str(call[1]) == CATALOG_URL for call in aioclient_mock.mock_calls) == 1
+
+
+async def test_a_system_down_does_not_lend_its_stations(hass: HomeAssistant, aioclient_mock) -> None:
+    """The station 1 of the second system never stands for the followed station 1 of the first one."""
+    mock_system(aioclient_mock, BIKES, [{"station_id": "1", "name": "B"}], [])
+    aioclient_mock.get("https://t.example/gbfs.json", status=503)
+    transit = provider(hass, "gtfs", None, network=catalog_networks(CATALOG)[-1].as_dict())
+    assert [(m.key, m.name) for m in await transit.mobility()] == [("bike:2-1", "B")]
+
+
+async def test_known_stations_outlive_a_failed_reading(hass: HomeAssistant, aioclient_mock, monkeypatch) -> None:
+    status = mock_system(aioclient_mock, BIKES, [{"station_id": "1", "name": "A"}], [])
+    system = gbfs.GbfsSystem(BIKES, provider(hass, "idfm")._get_json)
+    await system.stations()
+    monkeypatch.setattr(gbfs, "INFORMATION_REFRESH", 0)
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(BIKES, status=503)
+    aioclient_mock.get(status, json={"data": {"stations": [{"station_id": "1", "num_bikes_available": 6}]}})
+    assert [(m.name, m.available) for m in await system.stations()] == [("A", 6)]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [[], {"results": None}, {"results": [{"idsurfs": "1", "parking_relais": "oui", "libre": "?", "position": [1]}]}],
+)
+async def test_cts_odd_answers(hass: HomeAssistant, aioclient_mock, answer) -> None:
+    mock_system(aioclient_mock, cts.VELHOP, [], [])
+    aioclient_mock.get(cts.PARKS, json=answer)
+    assert all(m.available is None for m in await provider(hass, "cts").mobility())
 
 
 async def test_flow_gtfs_bikes_alone(hass: HomeAssistant, aioclient_mock) -> None:

@@ -14,7 +14,7 @@ import time
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from .base import Mobility, ProviderAuthError, ProviderError, to_float
+from .base import Mobility, ProviderAuthError, ProviderError, to_count, to_float
 
 GetJson = Callable[[str], Awaitable[Any]]
 
@@ -24,11 +24,6 @@ LANGUAGES = ("fr", "en")
 # "1024 - ROUVILLE", "02 - Parvis de la gare", "001-PRÉFECTURE": the operator's own number before the name ("8-Mai-1945"
 # is a name).
 NUMBER = re.compile(r"^(?:\d+\s+[-–]\s+|\d{3,}[-–])(?=\S)")
-
-
-def _count(value: Any) -> int | None:
-    number = to_float(value)
-    return int(number) if number is not None and number >= 0 else None
 
 
 def _name(value: Any) -> str:
@@ -61,10 +56,12 @@ def _stations(document: Any) -> dict[str, dict[str, Any]]:
 
 
 class GbfsSystem:
-    """The stations of one bike-share system."""
+    """The stations of one bike-share system. `prefix` starts their ids when an area has several systems, which may
+    number their stations alike."""
 
-    def __init__(self, url: str, get_json: GetJson) -> None:
+    def __init__(self, url: str, get_json: GetJson, prefix: str = "") -> None:
         self.url = url
+        self.prefix = prefix
         self._get_json = get_json
         self._information: dict[str, dict[str, Any]] = {}
         self._status_url = ""
@@ -80,14 +77,22 @@ class GbfsSystem:
     async def stations(self) -> list[Mobility]:
         """Every station with its bikes and free docks now."""
         if self._read_at is None or time.monotonic() - self._read_at >= INFORMATION_REFRESH:
-            feeds = _feeds(await self._get(self.url))
-            if "station_information" not in feeds or "station_status" not in feeds:
-                raise ProviderError("The bike-share feed lists no station")
-            self._information = _stations(await self._get(feeds["station_information"]))
-            self._status_url = feeds["station_status"]
-            self._read_at = time.monotonic()
+            try:
+                await self._read_information()
+            except ProviderError:
+                # The stations already known are good enough, as long as their figures come.
+                if self._read_at is None:
+                    raise
         status = _stations(await self._get(self._status_url))
-        return [_station(key, info, status.get(key, {})) for key, info in self._information.items()]
+        return [_station(self.prefix + key, info, status.get(key, {})) for key, info in self._information.items()]
+
+    async def _read_information(self) -> None:
+        feeds = _feeds(await self._get(self.url))
+        if "station_information" not in feeds or "station_status" not in feeds:
+            raise ProviderError("The bike-share feed lists no station")
+        self._information = _stations(await self._get(feeds["station_information"]))
+        self._status_url = feeds["station_status"]
+        self._read_at = time.monotonic()
 
 
 def _station(key: str, info: dict[str, Any], status: dict[str, Any]) -> Mobility:
@@ -96,9 +101,9 @@ def _station(key: str, info: dict[str, Any], status: dict[str, Any]) -> Mobility
         id=key,
         kind="bike",
         name=_name(info.get("name")) or key,
-        available=_count(status.get("num_vehicles_available") if bikes is None else bikes),
-        docks=_count(status.get("num_docks_available")),
-        capacity=_count(info.get("capacity")),
+        available=to_count(status.get("num_vehicles_available") if bikes is None else bikes),
+        docks=to_count(status.get("num_docks_available")),
+        capacity=to_count(info.get("capacity")),
         open=bool(status.get("is_installed", True)) and bool(status.get("is_renting", True)),
         latitude=to_float(info.get("lat")),
         longitude=to_float(info.get("lon")),

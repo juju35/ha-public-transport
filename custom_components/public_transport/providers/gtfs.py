@@ -23,7 +23,7 @@ import re
 import time
 import zipfile
 from collections.abc import Iterable, Iterator
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timedelta, tzinfo
 from pathlib import Path
 from typing import Any
@@ -694,17 +694,14 @@ class GtfsProvider(Provider):
                 # An entry added before the bikes: the catalogue tells, asked once.
                 catalog = await fetch_catalog(self._session)
                 urls = next((n.bikes_urls for n in catalog if n.id == self.feed.id), None) or ()
-            self._bikes = [GbfsSystem(url, self._get_json) for url in urls]
+            self._bikes = [
+                GbfsSystem(url, self._get_json, f"{index}-" if index > 1 else "") for index, url in enumerate(urls, 1)
+            ]
         return self._bikes
 
     async def mobility(self) -> list[Mobility]:
         """The bike-share stations of the network's area (no national feed tells the park-and-rides' free spaces)."""
-        found: dict[str, Mobility] = {}
-        for station in await self._mobility_from(*(system.stations for system in await self._bike_systems())):
-            # Two systems of one area may number their stations alike.
-            unique = station if station.key not in found else replace(station, id=f"{station.id}-2")
-            found[unique.key] = unique
-        return list(found.values())
+        return await self._mobility_from(*(system.stations for system in await self._bike_systems()))
 
     async def stop_location(self, stop: Stop) -> tuple[float, float] | None:
         static = self._static or await self._load_static()

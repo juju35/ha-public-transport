@@ -31,6 +31,7 @@ from .base import (
     Stop,
     basic_auth,
     by_level,
+    to_count,
     to_float,
 )
 from .gbfs import GbfsSystem
@@ -131,18 +132,17 @@ class TclProvider(ListedStopsProvider):
         parks = []
         for record in await self._values(PARK_RIDES):
             # No figure at all (null): a car park that is not counted.
-            free = to_float(record.get("nb_tot_place_dispo"))
+            free = record.get("nb_tot_place_dispo")
             if record.get("id") in (None, "") or free is None:
                 continue
-            capacity = to_float(record.get("capacite"))
             parks.append(
                 Mobility(
                     id=str(record["id"]),
                     kind="park",
                     name=PARK_PREFIX.sub("", str(record.get("nom") or record["id"])).strip(),
                     # -1: the figure is unknown for now.
-                    available=int(free) if free >= 0 else None,
-                    capacity=int(capacity) if capacity else None,
+                    available=to_count(free),
+                    capacity=to_count(record.get("capacite")) or None,
                 )
             )
         return parks
