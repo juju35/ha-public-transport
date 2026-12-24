@@ -7,6 +7,8 @@ with an empty password. Endpoints used:
 - stop-monitoring?MonitoringRef=<StopCode>: coming passages, `MonitoredCall.Extension.IsRealTime` telling real
   time from timetable;
 - general-message: traffic alerts on the lines they name.
+The park-and-rides come from the open data portal of Strasbourg (data.strasbourg.eu), and the Vélhop stations from the
+GBFS feed of their operator, both without a key.
 """
 
 from __future__ import annotations
@@ -14,10 +16,16 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .base import Alert, Line, ListedStopsProvider, ProviderAuthError, Stop, basic_auth
+from .base import Alert, Line, ListedStopsProvider, Mobility, ProviderAuthError, Stop, basic_auth, to_count, to_float
+from .gbfs import GbfsSystem
 from .siri import SiriMonitoringProvider, general_messages, items, text
 
 API = "https://api.cts-strasbourg.eu/v1/siri/2.0"
+# Car parks of the Eurométropole in real time: `parking_relais` ("oui" for the park-and-rides), `libre` and `total`
+# spaces, `etat` (1 open, 2 closed, 0 no live figure).
+PARKS = "https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/occupation-parkings-temps-reel/records"
+PARK_CLOSED = 2
+VELHOP = "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ae/gbfs.json"
 HEX = re.compile(r"^#?([0-9a-fA-F]{6})$")
 MODES = {"tram": "tram", "bus": "bus", "coach": "bus", "rail": "train"}
 
@@ -35,6 +43,11 @@ class CtsProvider(SiriMonitoringProvider, ListedStopsProvider):
     area = "Strasbourg"
     url = "https://www.cts-strasbourg.eu/fr/portail-open-data/"
     api_key_mode = "required"
+    has_mobility = True
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._bikes = GbfsSystem(VELHOP, self._get_json)
 
     def _auth(self) -> dict[str, str]:
         if not self.api_key:
@@ -70,6 +83,34 @@ class CtsProvider(SiriMonitoringProvider, ListedStopsProvider):
                 )
             )
         return stops
+
+    async def mobility(self) -> list[Mobility]:
+        """The Vélhop stations and the park-and-rides."""
+        return await self._mobility_from(self._bikes.stations, self._park_rides)
+
+    async def _park_rides(self) -> list[Mobility]:
+        data = await self._get_json(PARKS, params={"limit": 100})
+        parks = []
+        for record in items(data.get("results")) if isinstance(data, dict) else []:
+            if not isinstance(record, dict) or record.get("parking_relais") != "oui" or not record.get("idsurfs"):
+                continue
+            state = record.get("etat")
+            place = record.get("position")
+            place = place if isinstance(place, dict) else {}
+            parks.append(
+                Mobility(
+                    id=str(record["idsurfs"]),
+                    kind="park",
+                    name=str(record.get("nom_parking") or record["idsurfs"]).removeprefix("Parking ").strip(),
+                    # State 0: no live figure (`libre` is then 0, which would read as full).
+                    available=to_count(record.get("libre")) if state != 0 else None,
+                    capacity=to_count(record.get("total")) or None,
+                    open=state != PARK_CLOSED,
+                    latitude=to_float(place.get("lat")),
+                    longitude=to_float(place.get("lon")),
+                )
+            )
+        return parks
 
     def _stop_order(self, stop: Stop) -> tuple[Any, ...]:
         return (stop.mode != "tram", stop.name.lower(), stop.id)

@@ -17,6 +17,7 @@
         "description": "Sledujte odchody zo zastávky alebo len stanice zdieľaných bicyklov a parkoviská P+R.",
         "menu_options": {
           "search": "Odchody zo zastávky",
+          "download": "Odchody zo zastávky",
           "mobility": "Stanice bicyklov a P+R"
         }
       },

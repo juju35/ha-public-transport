@@ -17,6 +17,7 @@
         "description": "Følg afgangene ved et stoppested, eller kun bycykelstationer og P+R-pladser.",
         "menu_options": {
           "search": "Afgange ved et stoppested",
+          "download": "Afgange ved et stoppested",
           "mobility": "Cykelstationer og P+R"
         }
       },

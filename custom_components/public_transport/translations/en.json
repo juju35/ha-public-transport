@@ -17,6 +17,7 @@
         "description": "Follow the departures at a stop, or bike-share stations and park-and-rides on their own.",
         "menu_options": {
           "search": "Departures at a stop",
+          "download": "Departures at a stop",
           "mobility": "Bike stations and P+R"
         }
       },

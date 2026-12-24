@@ -7,6 +7,7 @@
   (RER, Transilien) — monitored as `STIF:StopArea:SP:<zone>:`.
 - Lines: `referentiel-des-lignes` (names, modes, official colors), exported in one request.
 - Alerts: PRIM general messages of the lines seen at the followed stops.
+- Bikes: the Vélib' stations, from the GBFS feed of their operator, without a key.
 """
 
 from __future__ import annotations
@@ -15,11 +16,13 @@ import re
 from dataclasses import replace
 from typing import Any
 
-from .base import Alert, Line, ProviderAuthError, Stop, by_level, to_float
+from .base import Alert, Line, Mobility, ProviderAuthError, Stop, by_level, to_float
+from .gbfs import GbfsSystem
 from .siri import SiriMonitoringProvider, general_messages
 
 PRIM = "https://prim.iledefrance-mobilites.fr/marketplace"
 OPENDATA = "https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets"
+VELIB = "https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole/gbfs.json"
 MODES = {"metro": "metro", "tram": "tram", "rail": "train", "rapidtransit": "train", "bus": "bus", "funicular": "cable"}
 HEX = re.compile(r"^#?([0-9a-fA-F]{6})$")
 # General messages are asked line by line: at most this many lines per refresh.
@@ -56,10 +59,12 @@ class IdfmProvider(SiriMonitoringProvider):
     area = "Île-de-France"
     url = "https://prim.iledefrance-mobilites.fr"
     api_key_mode = "required"
+    has_mobility = True
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._stop_lines: dict[str, set[str]] = {}
+        self._bikes = GbfsSystem(VELIB, self._get_json)
 
     def _headers(self) -> dict[str, str]:
         if not self.api_key:
@@ -136,6 +141,17 @@ class IdfmProvider(SiriMonitoringProvider):
     async def _monitor(self, stop: Stop) -> Any:
         params = {"MonitoringRef": monitoring_ref(stop.id)}
         return await self._get_json(f"{PRIM}/stop-monitoring", params=params, headers=self._headers())
+
+    async def mobility(self) -> list[Mobility]:
+        """The Vélib' stations (no open data tells the free spaces of the park-and-rides)."""
+        return await self._bikes.stations()
+
+    async def stop_location(self, stop: Stop) -> tuple[float, float] | None:
+        for record in await self._open_data("arrets-lignes", where=f"stop_id={_quote(stop.id)}", limit=1):
+            lat, lon = to_float(record.get("stop_lat")), to_float(record.get("stop_lon"))
+            if lat is not None and lon is not None:
+                return lat, lon
+        return None
 
     async def alerts(self) -> list[Alert]:
         alerts: dict[str, Alert] = {}

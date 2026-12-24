@@ -17,6 +17,7 @@
         "description": "Sledujte odjezdy ze zastávky, nebo jen stanice sdílených kol a parkoviště P+R.",
         "menu_options": {
           "search": "Odjezdy ze zastávky",
+          "download": "Odjezdy ze zastávky",
           "mobility": "Stanice kol a P+R"
         }
       },

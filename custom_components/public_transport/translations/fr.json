@@ -17,6 +17,7 @@
         "description": "Suivez les départs à un arrêt, ou les stations de vélos et les parcs relais seuls.",
         "menu_options": {
           "search": "Départs à un arrêt",
+          "download": "Départs à un arrêt",
           "mobility": "Stations de vélos et P+R"
         }
       },

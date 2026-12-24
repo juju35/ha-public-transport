@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import logging
 import re
 import unicodedata
 from abc import ABC, abstractmethod
@@ -13,6 +14,8 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 import aiohttp
+
+_LOGGER = logging.getLogger(__name__)
 
 Executor = Callable[..., Awaitable[Any]]
 
@@ -211,6 +214,23 @@ class Provider(ABC):
         """Bike-share stations and park-and-rides of the network, with what is free now (`has_mobility`)."""
         return []
 
+    async def _mobility_from(self, *sources: Callable[[], Awaitable[list[Mobility]]]) -> list[Mobility]:
+        """Stations of several sources that do not depend on each other (a bike-share operator, the car parks of the
+        city): one that fails only takes its own stations away. A refused key, or every source failing, is an error."""
+        found: list[Mobility] = []
+        errors: list[ProviderError] = []
+        for source in sources:
+            try:
+                found.extend(await source())
+            except ProviderAuthError:
+                raise
+            except ProviderError as err:
+                _LOGGER.debug("%s: some stations are unavailable: %s", self.network_name, err)
+                errors.append(err)
+        if errors and len(errors) == len(sources):
+            raise errors[0]
+        return found
+
     async def stop_location(self, stop: Stop) -> tuple[float, float] | None:
         """Latitude and longitude of a stop, when the network can tell (the stations are offered nearest first)."""
         return None
@@ -293,6 +313,12 @@ class ListedStopsProvider(Provider):
         found = [stop for stop, _ in await self._all_stops() if all(w in fold(stop.name) for w in words)]
         return sorted(found, key=self._stop_order)[: self.MAX_RESULTS]
 
+    async def stop_location(self, stop: Stop) -> tuple[float, float] | None:
+        for known, _ in await self._all_stops():
+            if known.key == stop.key and known.latitude is not None and known.longitude is not None:
+                return float(known.latitude), float(known.longitude)
+        return None
+
     async def served_lines(self, stops: list[Stop]) -> dict[str, list[str]]:
         known = {stop.key: lines for stop, lines in await self._all_stops()}
         return {stop.key: known.get(stop.key, []) for stop in stops}
@@ -318,6 +344,12 @@ def to_float(value: Any) -> float | None:
         return float(value) if value not in (None, "") else None
     except (TypeError, ValueError):
         return None
+
+
+def to_count(value: Any) -> int | None:
+    """A number of bikes or spaces; None when it is missing, negative (unknown) or not a number."""
+    number = to_float(value)
+    return int(number) if number is not None and 0 <= number < 1_000_000 else None
 
 
 def by_level(alerts: Iterable[Alert]) -> list[Alert]:

@@ -17,6 +17,7 @@
         "description": "Sekojiet atiešanām no pieturas vai tikai velonomas stacijām un P+R stāvvietām.",
         "menu_options": {
           "search": "Atiešanas no pieturas",
+          "download": "Atiešanas no pieturas",
           "mobility": "Velostacijas un P+R"
         }
       },

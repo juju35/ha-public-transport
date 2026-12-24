@@ -17,6 +17,7 @@
         "description": "Pratite polaske sa stajališta, ili samo stanice javnih bicikala i parkinge P+R.",
         "menu_options": {
           "search": "Polasci sa stajališta",
+          "download": "Polasci sa stajališta",
           "mobility": "Stanice bicikala i P+R"
         }
       },

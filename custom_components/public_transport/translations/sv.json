@@ -17,6 +17,7 @@
         "description": "Följ avgångarna vid en hållplats, eller bara lånecykelstationer och infartsparkeringar.",
         "menu_options": {
           "search": "Avgångar vid en hållplats",
+          "download": "Avgångar vid en hållplats",
           "mobility": "Cykelstationer och P+R"
         }
       },
