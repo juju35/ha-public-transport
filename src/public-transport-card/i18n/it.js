@@ -63,6 +63,7 @@ export default {
     entities: 'Sensori di fermata',
     title: 'Titolo',
     show_title: 'Mostra il titolo',
+    animations: 'Animazioni',
     show_scene: 'Mostra la scena animata',
     illustration_theme: 'Tema dell’illustrazione',
     theme_auto: 'Automatico (segue il tema)',

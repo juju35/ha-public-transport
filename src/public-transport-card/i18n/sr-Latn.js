@@ -63,6 +63,7 @@ export default {
     entities: 'Senzori stanica',
     title: 'Naslov',
     show_title: 'Prikaži naslov',
+    animations: 'Animacije',
     show_scene: 'Prikaži animiranu scenu',
     illustration_theme: 'Tema ilustracije',
     theme_auto: 'Automatski (prati temu)',

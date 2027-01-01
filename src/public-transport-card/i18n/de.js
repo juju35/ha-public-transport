@@ -63,6 +63,7 @@ export default {
     entities: 'Haltestellensensoren',
     title: 'Titel',
     show_title: 'Titel anzeigen',
+    animations: 'Animationen',
     show_scene: 'Animierte Szene anzeigen',
     illustration_theme: 'Thema der Illustration',
     theme_auto: 'Automatisch (folgt dem Thema)',

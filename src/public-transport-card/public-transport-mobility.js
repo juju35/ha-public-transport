@@ -12,6 +12,7 @@ import { TransportCard } from "./public-transport-card-2.js";
 export var TRANSPORT_MOBILITY_DEFAULTS = {
   show_title: TRANSPORT_DEFAULTS.show_title,
   show_scene: TRANSPORT_DEFAULTS.show_scene,
+  animations: TRANSPORT_DEFAULTS.animations,
   show_refresh: TRANSPORT_DEFAULTS.show_refresh,
   illustration_theme: TRANSPORT_DEFAULTS.illustration_theme,
 };

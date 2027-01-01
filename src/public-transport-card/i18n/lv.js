@@ -63,6 +63,7 @@ export default {
     entities: 'Pieturu sensori',
     title: 'Virsraksts',
     show_title: 'Rādīt virsrakstu',
+    animations: 'Animācijas',
     show_scene: 'Rādīt animēto ainu',
     illustration_theme: 'Ilustrācijas motīvs',
     theme_auto: 'Automātiski (seko tēmai)',

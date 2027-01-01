@@ -63,6 +63,7 @@ export default {
     entities: 'Stoppestedssensorer',
     title: 'Titel',
     show_title: 'Vis titlen',
+    animations: 'Animationer',
     show_scene: 'Vis den animerede scene',
     illustration_theme: 'Illustrationens tema',
     theme_auto: 'Automatisk (følger temaet)',

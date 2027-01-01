@@ -63,6 +63,7 @@ export default {
     entities: 'Сензори станица',
     title: 'Наслов',
     show_title: 'Прикажи наслов',
+    animations: 'Анимације',
     show_scene: 'Прикажи анимирану сцену',
     illustration_theme: 'Тема илустрације',
     theme_auto: 'Аутоматски (прати тему)',

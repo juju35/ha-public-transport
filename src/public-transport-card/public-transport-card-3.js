@@ -23,6 +23,7 @@ export function transportEditorSchema(t) {
       schema: [
         { name: 'show_title', selector: { boolean: {} } },
         { name: 'show_scene', selector: { boolean: {} } },
+        { name: 'animations', selector: { boolean: {} } },
         { name: 'show_alerts', selector: { boolean: {} } },
         { name: 'show_nearby', selector: { boolean: {} } },
         { name: 'show_refresh', selector: { boolean: {} } },
@@ -49,7 +50,7 @@ export function transportEditorSchema(t) {
 // The station sensors are offered alone (`stations`: their entity IDs, when Home Assistant is known).
 export function transportMobilityEditorSchema(t, stations) {
   var keep = ['title', 'illustration_theme', 'language'];
-  var toggles = ['show_title', 'show_scene', 'show_refresh'];
+  var toggles = ['show_title', 'show_scene', 'animations', 'show_refresh'];
   var entity = { multiple: true, filter: { domain: 'sensor', integration: 'public_transport' } };
   if (stations?.length) entity.include_entities = stations;
   return transportEditorSchema(t).flatMap((f) => {

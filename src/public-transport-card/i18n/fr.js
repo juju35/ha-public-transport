@@ -63,6 +63,7 @@ export default {
     entities: 'Capteurs d\'arrêt',
     title: 'Titre',
     show_title: 'Afficher le titre',
+    animations: 'Animations',
     show_scene: 'Afficher la scène animée',
     illustration_theme: 'Thème de l’illustration',
     theme_auto: 'Automatique (suit le thème)',

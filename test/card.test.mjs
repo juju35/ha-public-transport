@@ -766,7 +766,7 @@ test('bikes and P+R: a row opens the sensor, refresh asks for the entries shown'
 
 test('bikes and P+R: an editor of its own options', () => {
   const names = transportMobilityEditorSchema(TransportI18n.en.editor).flatMap((f) => (f.schema ? f.schema.map((x) => x.name) : [f.name]));
-  assert.deepEqual(JSON.parse(JSON.stringify(names)), ['entities', 'title', 'show_title', 'show_scene', 'show_refresh', 'illustration_theme', 'language']);
+  assert.deepEqual(JSON.parse(JSON.stringify(names)), ['entities', 'title', 'show_title', 'show_scene', 'animations', 'show_refresh', 'illustration_theme', 'language']);
   const only = transportMobilityEditorSchema(TransportI18n.en.editor, ['sensor.a'])[0].selector.entity;
   assert.deepEqual(JSON.parse(JSON.stringify(only.include_entities)), ['sensor.a']);
   // No countdown to follow: no clock.

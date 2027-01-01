@@ -63,6 +63,7 @@ export default {
     entities: 'Сензори на спирки',
     title: 'Заглавие',
     show_title: 'Покажи заглавието',
+    animations: 'Анимации',
     show_scene: 'Покажи анимираната сцена',
     illustration_theme: 'Тема на илюстрацията',
     theme_auto: 'Автоматично (следва темата)',

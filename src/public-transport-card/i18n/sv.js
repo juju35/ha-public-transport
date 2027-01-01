@@ -63,6 +63,7 @@ export default {
     entities: 'Hållplatssensorer',
     title: 'Titel',
     show_title: 'Visa titeln',
+    animations: 'Animationer',
     show_scene: 'Visa den animerade scenen',
     illustration_theme: 'Illustrationens tema',
     theme_auto: 'Automatiskt (följer temat)',

@@ -63,6 +63,7 @@ export default {
     entities: 'Megálló-érzékelők',
     title: 'Cím',
     show_title: 'Cím megjelenítése',
+    animations: 'Animációk',
     show_scene: 'Animált jelenet megjelenítése',
     illustration_theme: 'Az illusztráció témája',
     theme_auto: 'Automatikus (a témát követi)',

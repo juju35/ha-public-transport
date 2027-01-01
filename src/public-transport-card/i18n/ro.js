@@ -63,6 +63,7 @@ export default {
     entities: 'Senzori de stație',
     title: 'Titlu',
     show_title: 'Afișați titlul',
+    animations: 'Animații',
     show_scene: 'Afișați scena animată',
     illustration_theme: 'Tema ilustrației',
     theme_auto: 'Automat (urmează tema)',

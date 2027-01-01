@@ -63,6 +63,7 @@ export default {
     entities: 'Αισθητήρες στάσεων',
     title: 'Τίτλος',
     show_title: 'Εμφάνιση τίτλου',
+    animations: 'Κινούμενα σχέδια',
     show_scene: 'Εμφάνιση κινούμενης σκηνής',
     illustration_theme: 'Θέμα εικονογράφησης',
     theme_auto: 'Αυτόματο (ακολουθεί το θέμα)',

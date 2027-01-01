@@ -5,6 +5,7 @@ import { TransportI18n } from "./i18n/transporti18n.js";
 export var TRANSPORT_DEFAULTS = {
   show_title: true,
   show_scene: true,
+  animations: true,
   show_alerts: true,
   // Bike stations and park-and-rides followed with the stops (integration options): the "around the stop" strip.
   show_nearby: true,
