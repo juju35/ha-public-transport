@@ -63,6 +63,7 @@ export default {
     entities: 'Senzory zastávek',
     title: 'Název',
     show_title: 'Zobrazit název',
+    animations: 'Animace',
     show_scene: 'Zobrazit animovanou scénu',
     illustration_theme: 'Motiv ilustrace',
     theme_auto: 'Automaticky (podle motivu)',

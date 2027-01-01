@@ -63,6 +63,7 @@ export default {
     entities: 'Stop sensors',
     title: 'Title',
     show_title: 'Show the title',
+    animations: 'Animations',
     show_scene: 'Show the animated scene',
     illustration_theme: 'Illustration theme',
     theme_auto: 'Automatic (follows the theme)',

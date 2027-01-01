@@ -63,6 +63,7 @@ export default {
     entities: 'Sensores de parada',
     title: 'Título',
     show_title: 'Mostrar el título',
+    animations: 'Animaciones',
     show_scene: 'Mostrar la escena animada',
     illustration_theme: 'Tema de la ilustración',
     theme_auto: 'Automático (sigue el tema)',

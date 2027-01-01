@@ -63,6 +63,7 @@ export default {
     entities: 'Snímače zastávok',
     title: 'Názov',
     show_title: 'Zobraziť názov',
+    animations: 'Animácie',
     show_scene: 'Zobraziť animovanú scénu',
     illustration_theme: 'Téma ilustrácie',
     theme_auto: 'Automaticky (podľa témy)',

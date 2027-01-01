@@ -488,6 +488,7 @@ language: en
 | `title` | the stop's name | Card title (`Next departures` for stops of different names) |
 | `show_title` | `true` | Show the title on the banner (e.g. `false` under a section heading of your own) |
 | `show_scene` | `true` | Show the banner's animated scene and its street or track (`false`: a classic header, the sky alone); `illustration: false` does the same |
+| `animations` | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | `auto` | Day or night picture of the banner: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `show_alerts` | `true` | Show the traffic alerts (and their count above the departures) |
 | `show_nearby` | `true` | Show the *Around the stop* strip: one pill per followed bike station (bikes) and park-and-ride (free spaces), green, amber when few are left, red when none; a tap opens its detail (bikes and free docks, or free spaces and those of each type) |
@@ -520,6 +521,7 @@ title: P+R
 | `title` | by the stations shown | Card title |
 | `show_title` | `true` | Show the title on the banner |
 | `show_scene` | `true` | Show the banner's picture and its road |
+| `animations` | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | `auto` | `auto`, `day` or `night`, as on the departures' card |
 | `show_refresh` | `true` | Show the refresh button |
 | `language` | Auto | Force the language, as on the departures' card |

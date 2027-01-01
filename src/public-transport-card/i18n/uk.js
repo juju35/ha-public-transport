@@ -63,6 +63,7 @@ export default {
     entities: 'Датчики зупинок',
     title: 'Заголовок',
     show_title: 'Показувати заголовок',
+    animations: 'Анімації',
     show_scene: 'Показувати анімовану сцену',
     illustration_theme: 'Тема ілюстрації',
     theme_auto: 'Автоматично (за темою)',

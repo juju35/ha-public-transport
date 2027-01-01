@@ -63,6 +63,7 @@ export default {
     entities: 'Czujniki przystanków',
     title: 'Tytuł',
     show_title: 'Pokaż tytuł',
+    animations: 'Animacje',
     show_scene: 'Pokaż animowaną scenę',
     illustration_theme: 'Motyw ilustracji',
     theme_auto: 'Automatycznie (według motywu)',

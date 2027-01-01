@@ -63,6 +63,7 @@ export default {
     entities: 'Sensores de paragem',
     title: 'Título',
     show_title: 'Mostrar o título',
+    animations: 'Animações',
     show_scene: 'Mostrar a cena animada',
     illustration_theme: 'Tema da ilustração',
     theme_auto: 'Automático (segue o tema)',

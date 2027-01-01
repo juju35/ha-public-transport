@@ -63,6 +63,7 @@ export default {
     entities: 'Haltesensoren',
     title: 'Titel',
     show_title: 'Titel tonen',
+    animations: 'Animaties',
     show_scene: 'Geanimeerde scène tonen',
     illustration_theme: 'Thema van de illustratie',
     theme_auto: 'Automatisch (volgt het thema)',
